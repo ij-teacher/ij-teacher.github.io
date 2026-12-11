@@ -99,14 +99,15 @@ textarea { display: block; width: 100%; resize: vertical; margin-top: .3rem; }
 }
 .advert h3 { margin: 0; padding: 1.15rem clamp(14px, 3vw, 27px) .85rem; }
 .advert h3 img { display: block; width: min(100%, 650px); height: auto; margin-inline: auto; }
-.advert-body { display: grid; grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr); align-items: center; gap: clamp(12px, 2vw, 20px); padding: 0 clamp(14px, 3vw, 27px) .65rem; }
+.advert-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27%); align-items: center; gap: clamp(12px, 2vw, 20px); padding: 0 clamp(14px, 3vw, 27px) .65rem; }
+.advert-copy { font-size: clamp(1.18rem, 2.15vw, 1.55rem); line-height: 1.25; }
 .advert-copy p { text-wrap: pretty; }
 .advert-copy p + p { margin-top: .75em; }
-.advert-photo { display: block; width: 100%; height: auto; border-radius: 18px 0 18px 0; box-shadow: 3px 5px 9px #14232e32; }
+.advert-photo { display: block; width: 100%; max-width: 220px; height: auto; margin-inline: auto; border-radius: 18px 0 18px 0; box-shadow: 3px 5px 9px #14232e32; }
 .advert-contact { margin-bottom: .55rem; padding: .35rem .85rem; background: #a2b4bf; font-style: italic; font-weight: 600; }
 @media (max-width: 560px) {
   .advert-body { grid-template-columns: minmax(0, 1fr); padding-bottom: .95rem; }
-  .advert-photo { width: min(72%, 230px); margin-inline: auto; }
+  .advert-photo { width: min(58%, 172px); }
   .advert-contact { padding-block: .6rem; }
 }
 
