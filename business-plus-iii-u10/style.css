@@ -48,6 +48,7 @@ h1 { font-size: clamp(3.5rem, 7.5vw, 6.6rem); margin: .35rem 0 .85rem; }
 .lesson .eyebrow { color: #425f50; }
 h2 { margin: .25rem 0 .65rem; font-size: clamp(2rem, 4.3vw, 3.55rem); }
 h3 { line-height: 1.25; margin-bottom: .5rem; font-size: 1.2rem; }
+#comprehension .panel > h3 { font-weight: 400; }
 .panel, .transcript, .player, .advert { border-radius: 13px; margin-top: 13px; padding: clamp(14px, 3vw, 25px); }
 .panel, .transcript { background: var(--panel); border: 1px solid var(--line); }
 .panel > p { color: var(--muted); }
