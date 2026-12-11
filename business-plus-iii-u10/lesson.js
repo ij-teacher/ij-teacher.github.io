@@ -1,15 +1,15 @@
 "use strict";
 
 const traits = [
-  ["Ambitious", "S", "Sumalee says she is ambitious."],
-  ["Hardworking", "N", "The fitness center wants a hardworking applicant. Neither speaker is described as hardworking."],
-  ["Enthusiastic", "N", "Neither speaker is described as enthusiastic."],
-  ["Reliable", "U", "Sumalee describes Umar as reliable."],
-  ["Flexible", "U", "Sumalee describes Umar as flexible."],
-  ["Speaks English and another named language", "U", "Sumalee says Umar speaks English and Malay."],
-  ["Good communication skills", "S", "Sumalee says she has good communication skills."],
-  ["Team player", "U", "Sumalee calls Umar a team player."],
-  ["Good with people", "S", "Umar says Sumalee is good with people."]
+  ["Ambitious"],
+  ["Hardworking"],
+  ["Enthusiastic"],
+  ["Reliable"],
+  ["Flexible"],
+  ["Speaks English and another named language"],
+  ["Good communication skills"],
+  ["Team player"],
+  ["Good with people"]
 ];
 
 const listeningDetails = [
@@ -75,14 +75,19 @@ function exercise(formId, rows, buildRow) {
   });
 
   const controls = element("div", "", "actions");
+  const reset = element("button", "Reset", "secondary");
+  reset.type = "reset";
+  if (!fields.items.length) {
+    controls.append(reset);
+    form.append(list, controls);
+    return;
+  }
   const check = element("button", "Check answers", "primary");
   const show = element("button", "Show answers", "secondary");
-  const reset = element("button", "Reset", "secondary");
   const score = element("output");
   score.setAttribute("role", "status");
   check.type = "submit";
   show.type = "button";
-  reset.type = "reset";
   controls.append(check, show, reset, score);
   form.append(list, controls);
 
@@ -131,10 +136,7 @@ function addListeningQuestions(formId, rows, options) {
     const fieldset = element("fieldset", "", "choice-group");
     const legend = element("legend", text);
     const choices = element("div", "", "square-choices");
-    const feedback = element("span", "", "field-feedback");
     const name = `${formId}-${index + 1}`;
-    feedback.id = `${name}-feedback`;
-    fieldset.setAttribute("aria-describedby", feedback.id);
     const radios = options.map(([value, label]) => {
       const option = element("label", "", "square-choice");
       const radio = document.createElement("input");
@@ -145,13 +147,19 @@ function addListeningQuestions(formId, rows, options) {
       choices.append(option);
       return radio;
     });
+    fieldset.append(legend, choices);
+    item.append(fieldset);
+    if (answer === undefined) return;
+
+    const feedback = element("span", "", "field-feedback");
+    feedback.id = `${name}-feedback`;
+    fieldset.setAttribute("aria-describedby", feedback.id);
+    fieldset.append(feedback);
     fields.items.push({
       control: fieldset, answer, explanation, feedback,
       get value() { return radios.find(radio => radio.checked)?.value || ""; },
       set value(value) { for (const radio of radios) radio.checked = radio.value === value; }
     });
-    fieldset.append(legend, choices, feedback);
-    item.append(fieldset);
   });
 }
 
