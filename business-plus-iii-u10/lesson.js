@@ -24,20 +24,38 @@ const listeningDetails = [
   ["Umar works for a travel agency every summer.", "N", "He mentions working for an agency during a summer vacation. The conversation does not say he does it every year."]
 ];
 
-const vocabulary = [
-  ["The company received over 100 {applications} for the job they advertised."],
-  ["Is the salary fixed or is it {negotiable}?"],
-  ["My last employer gave me a very good {reference}."],
-  ["Isamu is {ambitious} and hopes to be CEO one day."],
-  ["Lee got a {management trainer} to help him train for the interview."],
-  ["I’m not sure if ambition is a(n) {strength} or a(n) {weakness}."],
-  ["If a job is suitable for beginners, it is a(n) {entry-level} position."],
-  ["To {shortlist} means to make a list of the most suitable {applicants}."]
+const definitions = [
+  ["able to be trusted or depended on {reliable}"],
+  ["having a strong desire to succeed or achieve something {ambitious}"],
+  ["a list of the best or most suitable candidates {shortlist}"],
+  ["able to be discussed and changed before an agreement is made {negotiable}"],
+  ["a letter or statement that recommends someone for a job {reference}"],
+  ["a formal request for a job, course, or position {application}"],
+  ["a person who applies for a job or position {applicant}"],
+  ["a good quality or advantage {strength}"],
+  ["suitable for someone beginning a career or with little experience {entry-level}"],
+  ["showing strong interest and excitement {enthusiastic}"]
 ];
 
-const wordBank = [
-  "applicants", "applications", "entry-level", "management trainer", "ambitious",
-  "negotiable", "reference", "strength", "shortlist", "weakness"
+const matchingWords = [
+  "ambitious", "negotiable", "applicant", "reliable", "shortlist",
+  "entry-level", "reference", "application", "strength", "enthusiastic"
+];
+
+const sentences = [
+  ["The company received over 100 {applicants} for the job they advertised."],
+  ["Salary is {negotiable} depending on your experience and qualifications."],
+  ["My last employer gave me a very good {reference}."],
+  ["Isamu is {ambitious} and hopes to be CEO one day."],
+  ["The company hired a {management trainer} to improve staff leadership skills."],
+  ["I’m not sure if ambition is a strength or a {weakness}."],
+  ["This job is an {entry-level} position, so no previous experience is required."],
+  ["Only five candidates were placed on the {shortlist} after the first interview."]
+];
+
+const sentenceWords = [
+  "ambitious", "reference", "negotiable", "entry-level",
+  "shortlist", "applicants", "weakness", "management trainer"
 ];
 
 function element(tag, text, className) {
@@ -81,8 +99,7 @@ function exercise(formId, rows, buildRow, allowReveal = false) {
       correct += Number(matches);
       field.control.dataset.status = matches ? "correct" : "review";
       field.control.setAttribute("aria-invalid", String(!matches));
-      const message = matches ? "Correct." : field.value ? "Try again." : "Choose an answer.";
-      field.feedback.textContent = (field.feedbackPrefix || "") + message;
+      field.feedback.textContent = matches ? "Correct." : field.value ? "Try again." : "Choose an answer.";
     }
     score.textContent = `${correct} of ${fields.items.length} correct.`;
   });
@@ -150,117 +167,114 @@ addListeningQuestions("details", listeningDetails, [
   ["T", "True"], ["F", "False"], ["N", "Not stated"]
 ], true);
 
-const bank = document.getElementById("word-bank");
-const keywords = document.getElementById("keywords");
-const wordButtons = [];
-const blanks = [];
-let selectedWord = "";
-let drag = null;
+function buildWordExercise(formId, bankId, words, rows, blankLabel) {
+  const bank = document.getElementById(bankId);
+  const form = document.getElementById(formId);
+  const wordButtons = [];
+  const blanks = [];
+  let selectedWord = "";
+  let drag = null;
 
-function selectWord(word) {
-  selectedWord = word;
-  for (const button of wordButtons) {
-    button.setAttribute("aria-pressed", String(button.textContent === word));
-  }
-}
-
-function fillBlank(blank, word) {
-  blank.dataset.word = word;
-  blank.textContent = word || "Blank";
-  blank.setAttribute("aria-label", word ? `${blank.dataset.label}, ${word}` : `${blank.dataset.label}, empty`);
-  blank.classList.toggle("filled", Boolean(word));
-}
-
-function placeWord(blank, word) {
-  fillBlank(blank, word);
-  blank.dispatchEvent(new Event("change"));
-  selectWord("");
-}
-
-function endDrag(event) {
-  if (!drag || drag.pointerId !== event.pointerId) return;
-  const {button, ghost} = drag;
-  drag = null;
-  ghost?.remove();
-  if (event.type !== "pointerup") return;
-  const target = document.elementFromPoint(event.clientX, event.clientY);
-  if (!ghost) {
-    const word = button.textContent;
-    if (button.contains(target)) selectWord(selectedWord === word ? "" : word);
-    return;
-  }
-  const blank = target?.closest(".word-blank");
-  if (blank && keywords.contains(blank)) placeWord(blank, button.textContent);
-}
-
-for (const word of wordBank) {
-  const item = element("li");
-  const button = element("button", word, "word-chip");
-  button.type = "button";
-  button.setAttribute("aria-pressed", "false");
-  button.addEventListener("click", event => {
-    if (event.detail === 0) selectWord(selectedWord === word ? "" : word);
-  });
-  button.addEventListener("pointerdown", event => {
-    if (event.button !== 0 || drag) return;
-    drag = {button, pointerId: event.pointerId, x: event.clientX, y: event.clientY, ghost: null};
-    button.setPointerCapture(event.pointerId);
-  });
-  button.addEventListener("pointermove", event => {
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
-    if (!drag.ghost) {
-      drag.ghost = element("span", word, "word-ghost");
-      drag.ghost.setAttribute("aria-hidden", "true");
-      document.body.append(drag.ghost);
+  function selectWord(word) {
+    selectedWord = word;
+    for (const button of wordButtons) {
+      button.setAttribute("aria-pressed", String(button.textContent === word));
     }
-    drag.ghost.style.left = `${event.clientX}px`;
-    drag.ghost.style.top = `${event.clientY}px`;
-  });
-  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    button.addEventListener(event, endDrag);
   }
-  wordButtons.push(button);
-  item.append(button);
-  bank.append(item);
-}
 
-exercise("keywords", vocabulary, (item, [sentence], index, fields) => {
-  const line = element("div", "", "word-question");
-  const feedbackItems = [];
-  const parts = sentence.split(/[{}]/);
-  parts.forEach((part, partIndex) => {
-    if (partIndex % 2 === 0) {
-      line.append(part);
+  function fillBlank(blank, word) {
+    blank.dataset.word = word;
+    blank.textContent = word || "Blank";
+    blank.setAttribute("aria-label", word ? `${blank.dataset.label}, ${word}` : `${blank.dataset.label}, empty`);
+    blank.classList.toggle("filled", Boolean(word));
+  }
+
+  function placeWord(blank, word) {
+    fillBlank(blank, word);
+    blank.dispatchEvent(new Event("change"));
+    selectWord("");
+  }
+
+  function endDrag(event) {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const {button, ghost} = drag;
+    drag = null;
+    ghost?.remove();
+    if (event.type !== "pointerup") return;
+    const target = document.elementFromPoint(event.clientX, event.clientY);
+    if (!ghost) {
+      const word = button.textContent;
+      if (button.contains(target)) selectWord(selectedWord === word ? "" : word);
       return;
     }
-    const number = (partIndex + 1) / 2;
+    const blank = target?.closest(".word-blank");
+    if (blank && form.contains(blank)) placeWord(blank, button.textContent);
+  }
+
+  for (const word of words) {
+    const item = element("li");
+    const button = element("button", word, "word-chip");
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", event => {
+      if (event.detail === 0) selectWord(selectedWord === word ? "" : word);
+    });
+    button.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || drag) return;
+      drag = {button, pointerId: event.pointerId, x: event.clientX, y: event.clientY, ghost: null};
+      button.setPointerCapture(event.pointerId);
+    });
+    button.addEventListener("pointermove", event => {
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+      if (!drag.ghost) {
+        drag.ghost = element("span", word, "word-ghost");
+        drag.ghost.setAttribute("aria-hidden", "true");
+        document.body.append(drag.ghost);
+      }
+      drag.ghost.style.left = `${event.clientX}px`;
+      drag.ghost.style.top = `${event.clientY}px`;
+    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      button.addEventListener(event, endDrag);
+    }
+    wordButtons.push(button);
+    item.append(button);
+    bank.append(item);
+  }
+
+  exercise(formId, rows, (item, [sentence], index, fields) => {
+    const [before, answer, after] = sentence.split(/[{}]/);
+    const line = element("div", "", "word-question");
     const blank = element("button", "", "word-blank");
     const feedback = element("span", "", "field-feedback");
-    feedback.id = `keywords-${index + 1}-${number}-feedback`;
+    feedback.id = `${formId}-${index + 1}-feedback`;
     blank.type = "button";
-    blank.dataset.label = `Sentence ${index + 1}, blank ${number}`;
+    blank.dataset.label = blankLabel(index);
     blank.setAttribute("aria-describedby", feedback.id);
     fillBlank(blank, "");
     blank.addEventListener("click", () => {
       if (selectedWord) placeWord(blank, selectedWord);
     });
     fields.items.push({
-      control: blank, answer: part, feedback,
-      feedbackPrefix: parts.length > 3 ? `Blank ${number}: ` : "",
+      control: blank, answer, feedback,
       get value() { return blank.dataset.word; }
     });
     blanks.push(blank);
-    line.append(blank);
-    feedbackItems.push(feedback);
+    line.append(before, blank, after);
+    item.append(line, feedback);
   });
-  item.append(line, ...feedbackItems);
-});
 
-keywords.addEventListener("reset", () => {
-  for (const blank of blanks) fillBlank(blank, "");
-  selectWord("");
-});
+  form.addEventListener("reset", () => {
+    for (const blank of blanks) fillBlank(blank, "");
+    selectWord("");
+  });
+}
+
+buildWordExercise("matching", "matching-bank", matchingWords, definitions,
+  index => `Definition ${String.fromCharCode(65 + index)}, blank 1`);
+buildWordExercise("keywords", "word-bank", sentenceWords, sentences,
+  index => `Sentence ${index + 1}, blank 1`);
 
 const sections = [...document.querySelectorAll(".outline a")];
 function markCurrentSection() {

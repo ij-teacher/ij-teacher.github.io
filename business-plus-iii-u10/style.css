@@ -124,3 +124,7 @@ textarea { display: block; width: 100%; resize: vertical; margin-top: .3rem; }
 .hero-actions .primary { margin-top: 0; }
 .hero-qr { display: block; width: clamp(112px, 13vw, 148px); border-radius: 7px; }
 .hero-qr img { display: block; width: 100%; height: auto; border-radius: inherit; }
+
+#matching .exercise { list-style-type: upper-alpha; }
+#matching .word-question { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+#matching .word-blank { flex-shrink: 0; max-width: 45%; }
