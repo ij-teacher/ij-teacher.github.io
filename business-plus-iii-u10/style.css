@@ -32,7 +32,7 @@ a:hover { text-decoration-thickness: 2px; }
 h1, h2, .advert h3 { font-family: Georgia, serif; letter-spacing: -.038em; line-height: 1.03; font-weight: 600; }
 h1 { font-size: clamp(3.5rem, 7.5vw, 6.6rem); margin: .35rem 0 .85rem; }
 .hero-copy > p:not(.eyebrow) { color: #e4ede5; max-width: 31ch; }
-.hero img { display: block; width: 100%; height: 100%; min-height: 380px; object-fit: cover; }
+.hero > img { display: block; width: 100%; height: 100%; min-height: 380px; object-fit: cover; }
 .primary, .secondary { display: inline-flex; gap: .75rem; align-items: center; min-height: 43px; border: 1px solid transparent; border-radius: 7px; padding: .5rem .85rem; font: inherit; font-weight: 750; cursor: pointer; text-decoration: none; }
 .primary { color: #203828; background: var(--accent); margin-top: 1.15rem; }
 .primary:hover { background: #f0f7d3; }
@@ -93,7 +93,7 @@ textarea { display: block; width: 100%; resize: vertical; margin-top: .3rem; }
 .footer a { white-space: nowrap; }
 @media (max-width: 700px) {
   .hero { grid-template-columns: 1fr; margin: 14px 0 16px; }
-  .hero img { min-height: 0; aspect-ratio: 2 / 1; height: auto; }
+  .hero > img { min-height: 0; aspect-ratio: 2 / 1; height: auto; }
   .layout { grid-template-columns: 1fr; gap: 17px; }
   .outline { position: static; grid-template-columns: repeat(2, 1fr); }
   .outline a { min-width: 0; }
@@ -113,3 +113,8 @@ textarea { display: block; width: 100%; resize: vertical; margin-top: .3rem; }
 .square-choice input:checked { border-color: var(--green); background: var(--green); box-shadow: inset 0 0 0 3px #fff; }
 .choice-group[data-status="correct"] input:checked { border-color: #26764d; background-color: #26764d; }
 .choice-group[data-status="review"] input:checked { border-color: #a64d30; background-color: #a64d30; }
+
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.15rem; }
+.hero-actions .primary { margin-top: 0; }
+.hero-qr { display: block; width: clamp(112px, 13vw, 148px); border-radius: 7px; }
+.hero-qr img { display: block; width: 100%; height: auto; border-radius: inherit; }
