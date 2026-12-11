@@ -47,7 +47,7 @@ function element(tag, text, className) {
   return node;
 }
 
-function choice(options, label, answer, explanation, fields) {
+function wordChoice(options, label, answer, explanation, fields) {
   const select = element("select");
   select.setAttribute("aria-label", label);
   for (const [value, name] of [["", "Choose…"], ...options]) {
@@ -56,7 +56,11 @@ function choice(options, label, answer, explanation, fields) {
   const feedback = element("span", "", "field-feedback");
   feedback.id = `${fields.formId}-feedback-${fields.items.length + 1}`;
   select.setAttribute("aria-describedby", feedback.id);
-  fields.items.push({select, answer, explanation, feedback});
+  fields.items.push({
+    control: select, answer, explanation, feedback,
+    get value() { return select.value; },
+    set value(value) { select.value = value; }
+  });
   return {select, feedback};
 }
 
@@ -84,19 +88,19 @@ function exercise(formId, rows, buildRow) {
 
   function clear(field) {
     field.feedback.textContent = "";
-    delete field.select.dataset.status;
-    field.select.removeAttribute("aria-invalid");
+    delete field.control.dataset.status;
+    field.control.removeAttribute("aria-invalid");
   }
 
   form.addEventListener("submit", event => {
     event.preventDefault();
     let correct = 0;
     for (const field of fields.items) {
-      const matches = field.select.value === field.answer;
+      const matches = field.value === field.answer;
       correct += Number(matches);
-      field.select.dataset.status = matches ? "correct" : "review";
-      field.select.setAttribute("aria-invalid", String(!matches));
-      field.feedback.textContent = matches ? "Correct." : field.select.value ? "Try again." : "Choose an answer.";
+      field.control.dataset.status = matches ? "correct" : "review";
+      field.control.setAttribute("aria-invalid", String(!matches));
+      field.feedback.textContent = matches ? "Correct." : field.value ? "Try again." : "Choose an answer.";
     }
     score.textContent = `${correct} of ${fields.items.length} correct.`;
   });
@@ -104,7 +108,7 @@ function exercise(formId, rows, buildRow) {
   show.addEventListener("click", () => {
     for (const field of fields.items) {
       clear(field);
-      field.select.value = field.answer;
+      field.value = field.answer;
       field.feedback.textContent = field.explanation;
     }
     score.textContent = "Answers shown.";
@@ -115,7 +119,7 @@ function exercise(formId, rows, buildRow) {
     score.textContent = "";
   });
   for (const field of fields.items) {
-    field.select.addEventListener("change", () => {
+    field.control.addEventListener("change", () => {
       clear(field);
       score.textContent = "";
     });
@@ -124,11 +128,30 @@ function exercise(formId, rows, buildRow) {
 
 function addListeningQuestions(formId, rows, options) {
   exercise(formId, rows, (item, [text, answer, explanation], index, fields) => {
-    const label = element("label", text);
-    const {select, feedback} = choice(options, text, answer, explanation, fields);
-    select.id = `${formId}-${index + 1}`;
-    label.htmlFor = select.id;
-    item.append(label, select, feedback);
+    const fieldset = element("fieldset", "", "choice-group");
+    const legend = element("legend", text);
+    const choices = element("div", "", "square-choices");
+    const feedback = element("span", "", "field-feedback");
+    const name = `${formId}-${index + 1}`;
+    feedback.id = `${name}-feedback`;
+    fieldset.setAttribute("aria-describedby", feedback.id);
+    const radios = options.map(([value, label]) => {
+      const option = element("label", "", "square-choice");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = name;
+      radio.value = value;
+      option.append(radio, element("span", label));
+      choices.append(option);
+      return radio;
+    });
+    fields.items.push({
+      control: fieldset, answer, explanation, feedback,
+      get value() { return radios.find(radio => radio.checked)?.value || ""; },
+      set value(value) { for (const radio of radios) radio.checked = radio.value === value; }
+    });
+    fieldset.append(legend, choices, feedback);
+    item.append(fieldset);
   });
 }
 
@@ -151,7 +174,7 @@ exercise("keywords", vocabulary, (item, [sentence], index, fields) => {
       return;
     }
     const number = (partIndex + 1) / 2;
-    const {select, feedback} = choice(wordOptions, `Sentence ${index + 1}, blank ${number}`, part, part, fields);
+    const {select, feedback} = wordChoice(wordOptions, `Sentence ${index + 1}, blank ${number}`, part, part, fields);
     line.append(select);
     feedbackItems.push(feedback);
   });
