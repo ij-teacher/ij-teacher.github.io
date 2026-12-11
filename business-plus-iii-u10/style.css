@@ -92,8 +92,6 @@ textarea { display: block; width: 100%; resize: vertical; margin-top: .3rem; }
 .advert .eyebrow { color: #75462e; }
 .advert h3 { font-size: clamp(1.6rem, 3.75vw, 2.65rem); margin: .35rem 0 .9rem; }
 .advert p + p { margin-top: .7rem; }
-.task { margin-top: .9rem; }
-.task strong { display: block; }
 .open-questions li + li { margin-top: .65rem; }
 .key { border-top: 1px solid var(--line); padding-top: .7rem; }
 .drafts button { margin-top: .85rem; }
