@@ -85,6 +85,8 @@ textarea { display: block; width: 100%; resize: vertical; margin-top: .3rem; }
 .word-chip[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
 .word-blank { min-width: 4rem; min-height: 36px; padding: .25rem .55rem; margin: .2rem .15rem; border: 1px dashed #879f8e; background: #fff; color: var(--muted); cursor: pointer; }
 .word-blank.filled { border-style: solid; background: #eaf0e4; color: var(--ink); font-weight: 700; }
+.word-blank[data-status="correct"] { border-color: #26764d; background: #ecf5e7; }
+.word-blank[data-status="review"] { border-color: #a64d30; background: #fff3e9; }
 .word-ghost { position: fixed; z-index: 5; pointer-events: none; transform: translate(-50%, calc(-100% - 9px)); padding: .3rem .55rem; background: var(--green); color: white; box-shadow: 0 4px 16px #142e2540; }
 .advert { background: #f3e4d4; border: 1px solid #e7cbb4; }
 .advert .eyebrow { color: #75462e; }

@@ -1,15 +1,15 @@
 "use strict";
 
 const traits = [
-  ["Ambitious"],
-  ["Hardworking"],
-  ["Enthusiastic"],
-  ["Reliable"],
-  ["Flexible"],
-  ["Speaks English and another named language"],
-  ["Good communication skills"],
-  ["Team player"],
-  ["Good with people"]
+  ["Ambitious", "S"],
+  ["Hardworking", "N"],
+  ["Enthusiastic", "N"],
+  ["Reliable", "U"],
+  ["Flexible", "U"],
+  ["Speaks English and another named language", "U"],
+  ["Good communication skills", "S"],
+  ["Team player", "U"],
+  ["Good with people", "S"]
 ];
 
 const listeningDetails = [
@@ -25,14 +25,14 @@ const listeningDetails = [
 ];
 
 const vocabulary = [
-  ["The company received over 100 {} for the job they advertised."],
-  ["Is the salary fixed or is it {}?"],
-  ["My last employer gave me a very good {}."],
-  ["Isamu is {} and hopes to be CEO one day."],
-  ["Lee got a {} to help him train for the interview."],
-  ["I’m not sure if ambition is a(n) {} or a(n) {}."],
-  ["If a job is suitable for beginners, it is a(n) {} position."],
-  ["To {} means to make a list of the most suitable {}."]
+  ["The company received over 100 {applications} for the job they advertised."],
+  ["Is the salary fixed or is it {negotiable}?"],
+  ["My last employer gave me a very good {reference}."],
+  ["Isamu is {ambitious} and hopes to be CEO one day."],
+  ["Lee got a {management trainer} to help him train for the interview."],
+  ["I’m not sure if ambition is a(n) {strength} or a(n) {weakness}."],
+  ["If a job is suitable for beginners, it is a(n) {entry-level} position."],
+  ["To {shortlist} means to make a list of the most suitable {applicants}."]
 ];
 
 const wordBank = [
@@ -47,7 +47,7 @@ function element(tag, text, className) {
   return node;
 }
 
-function exercise(formId, rows, buildRow) {
+function exercise(formId, rows, buildRow, allowReveal = false) {
   const form = document.getElementById(formId);
   const list = element("ol", "", "exercise");
   const fields = {formId, items: []};
@@ -60,18 +60,11 @@ function exercise(formId, rows, buildRow) {
   const controls = element("div", "", "actions");
   const reset = element("button", "Reset", "secondary");
   reset.type = "reset";
-  if (!fields.items.length) {
-    controls.append(reset);
-    form.append(list, controls);
-    return;
-  }
   const check = element("button", "Check answers", "primary");
-  const show = element("button", "Show answers", "secondary");
   const score = element("output");
   score.setAttribute("role", "status");
   check.type = "submit";
-  show.type = "button";
-  controls.append(check, show, reset, score);
+  controls.append(check, reset, score);
   form.append(list, controls);
 
   function clear(field) {
@@ -88,19 +81,25 @@ function exercise(formId, rows, buildRow) {
       correct += Number(matches);
       field.control.dataset.status = matches ? "correct" : "review";
       field.control.setAttribute("aria-invalid", String(!matches));
-      field.feedback.textContent = matches ? "Correct." : field.value ? "Try again." : "Choose an answer.";
+      const message = matches ? "Correct." : field.value ? "Try again." : "Choose an answer.";
+      field.feedback.textContent = (field.feedbackPrefix || "") + message;
     }
     score.textContent = `${correct} of ${fields.items.length} correct.`;
   });
 
-  show.addEventListener("click", () => {
-    for (const field of fields.items) {
-      clear(field);
-      field.value = field.answer;
-      field.feedback.textContent = field.explanation;
-    }
-    score.textContent = "Answers shown.";
-  });
+  if (allowReveal) {
+    const show = element("button", "Show answers", "secondary");
+    show.type = "button";
+    reset.before(show);
+    show.addEventListener("click", () => {
+      for (const field of fields.items) {
+        clear(field);
+        field.value = field.answer;
+        field.feedback.textContent = field.explanation;
+      }
+      score.textContent = "Answers shown.";
+    });
+  }
 
   form.addEventListener("reset", () => {
     fields.items.forEach(clear);
@@ -114,7 +113,7 @@ function exercise(formId, rows, buildRow) {
   }
 }
 
-function addListeningQuestions(formId, rows, options) {
+function addListeningQuestions(formId, rows, options, allowReveal = false) {
   exercise(formId, rows, (item, [text, answer, explanation], index, fields) => {
     const fieldset = element("fieldset", "", "choice-group");
     const legend = element("legend", text);
@@ -132,8 +131,6 @@ function addListeningQuestions(formId, rows, options) {
     });
     fieldset.append(legend, choices);
     item.append(fieldset);
-    if (answer === undefined) return;
-
     const feedback = element("span", "", "field-feedback");
     feedback.id = `${name}-feedback`;
     fieldset.setAttribute("aria-describedby", feedback.id);
@@ -143,7 +140,7 @@ function addListeningQuestions(formId, rows, options) {
       get value() { return radios.find(radio => radio.checked)?.value || ""; },
       set value(value) { for (const radio of radios) radio.checked = radio.value === value; }
     });
-  });
+  }, allowReveal);
 }
 
 addListeningQuestions("qualities", traits, [
@@ -151,7 +148,7 @@ addListeningQuestions("qualities", traits, [
 ]);
 addListeningQuestions("details", listeningDetails, [
   ["T", "True"], ["F", "False"], ["N", "Not stated"]
-]);
+], true);
 
 const bank = document.getElementById("word-bank");
 const keywords = document.getElementById("keywords");
@@ -168,9 +165,16 @@ function selectWord(word) {
 }
 
 function fillBlank(blank, word) {
+  blank.dataset.word = word;
   blank.textContent = word || "Blank";
   blank.setAttribute("aria-label", word ? `${blank.dataset.label}, ${word}` : `${blank.dataset.label}, empty`);
   blank.classList.toggle("filled", Boolean(word));
+}
+
+function placeWord(blank, word) {
+  fillBlank(blank, word);
+  blank.dispatchEvent(new Event("change"));
+  selectWord("");
 }
 
 function endDrag(event) {
@@ -186,10 +190,7 @@ function endDrag(event) {
     return;
   }
   const blank = target?.closest(".word-blank");
-  if (blank && keywords.contains(blank)) {
-    fillBlank(blank, button.textContent);
-    selectWord("");
-  }
+  if (blank && keywords.contains(blank)) placeWord(blank, button.textContent);
 }
 
 for (const word of wordBank) {
@@ -224,25 +225,36 @@ for (const word of wordBank) {
   bank.append(item);
 }
 
-exercise("keywords", vocabulary, (item, [sentence], index) => {
+exercise("keywords", vocabulary, (item, [sentence], index, fields) => {
   const line = element("div", "", "word-question");
-  sentence.split("{}").forEach((part, partIndex) => {
-    if (partIndex) {
-      const blank = element("button", "", "word-blank");
-      blank.type = "button";
-      blank.dataset.label = `Sentence ${index + 1}, blank ${partIndex}`;
-      fillBlank(blank, "");
-      blank.addEventListener("click", () => {
-        if (!selectedWord) return;
-        fillBlank(blank, selectedWord);
-        selectWord("");
-      });
-      blanks.push(blank);
-      line.append(blank);
+  const feedbackItems = [];
+  const parts = sentence.split(/[{}]/);
+  parts.forEach((part, partIndex) => {
+    if (partIndex % 2 === 0) {
+      line.append(part);
+      return;
     }
-    line.append(part);
+    const number = (partIndex + 1) / 2;
+    const blank = element("button", "", "word-blank");
+    const feedback = element("span", "", "field-feedback");
+    feedback.id = `keywords-${index + 1}-${number}-feedback`;
+    blank.type = "button";
+    blank.dataset.label = `Sentence ${index + 1}, blank ${number}`;
+    blank.setAttribute("aria-describedby", feedback.id);
+    fillBlank(blank, "");
+    blank.addEventListener("click", () => {
+      if (selectedWord) placeWord(blank, selectedWord);
+    });
+    fields.items.push({
+      control: blank, answer: part, feedback,
+      feedbackPrefix: parts.length > 3 ? `Blank ${number}: ` : "",
+      get value() { return blank.dataset.word; }
+    });
+    blanks.push(blank);
+    line.append(blank);
+    feedbackItems.push(feedback);
   });
-  item.append(line);
+  item.append(line, ...feedbackItems);
 });
 
 keywords.addEventListener("reset", () => {
