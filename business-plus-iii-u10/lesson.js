@@ -47,15 +47,6 @@ function element(tag, text, className) {
   return node;
 }
 
-function wordChoice(options, label) {
-  const select = element("select");
-  select.setAttribute("aria-label", label);
-  for (const [value, name] of [["", "Choose…"], ...options]) {
-    select.add(new Option(name, value));
-  }
-  return select;
-}
-
 function exercise(formId, rows, buildRow) {
   const form = document.getElementById(formId);
   const list = element("ol", "", "exercise");
@@ -162,18 +153,101 @@ addListeningQuestions("details", listeningDetails, [
   ["T", "True"], ["F", "False"], ["N", "Not stated"]
 ]);
 
-const wordOptions = wordBank.map(word => [word, word]);
-document.getElementById("word-bank").append(...wordBank.map(word => element("li", word)));
+const bank = document.getElementById("word-bank");
+const keywords = document.getElementById("keywords");
+const wordButtons = [];
+const blanks = [];
+let selectedWord = "";
+let drag = null;
+
+function selectWord(word) {
+  selectedWord = word;
+  for (const button of wordButtons) {
+    button.setAttribute("aria-pressed", String(button.textContent === word));
+  }
+}
+
+function fillBlank(blank, word) {
+  blank.textContent = word || "Blank";
+  blank.setAttribute("aria-label", word ? `${blank.dataset.label}, ${word}` : `${blank.dataset.label}, empty`);
+  blank.classList.toggle("filled", Boolean(word));
+}
+
+function endDrag(event) {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const {button, ghost} = drag;
+  drag = null;
+  ghost?.remove();
+  if (event.type !== "pointerup") return;
+  const target = document.elementFromPoint(event.clientX, event.clientY);
+  if (!ghost) {
+    const word = button.textContent;
+    if (button.contains(target)) selectWord(selectedWord === word ? "" : word);
+    return;
+  }
+  const blank = target?.closest(".word-blank");
+  if (blank && keywords.contains(blank)) {
+    fillBlank(blank, button.textContent);
+    selectWord("");
+  }
+}
+
+for (const word of wordBank) {
+  const item = element("li");
+  const button = element("button", word, "word-chip");
+  button.type = "button";
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", event => {
+    if (event.detail === 0) selectWord(selectedWord === word ? "" : word);
+  });
+  button.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || drag) return;
+    drag = {button, pointerId: event.pointerId, x: event.clientX, y: event.clientY, ghost: null};
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener("pointermove", event => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+    if (!drag.ghost) {
+      drag.ghost = element("span", word, "word-ghost");
+      drag.ghost.setAttribute("aria-hidden", "true");
+      document.body.append(drag.ghost);
+    }
+    drag.ghost.style.left = `${event.clientX}px`;
+    drag.ghost.style.top = `${event.clientY}px`;
+  });
+  for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+    button.addEventListener(event, endDrag);
+  }
+  wordButtons.push(button);
+  item.append(button);
+  bank.append(item);
+}
+
 exercise("keywords", vocabulary, (item, [sentence], index) => {
   const line = element("div", "", "word-question");
-  const parts = sentence.split("{}");
-  parts.forEach((part, partIndex) => {
+  sentence.split("{}").forEach((part, partIndex) => {
     if (partIndex) {
-      line.append(wordChoice(wordOptions, `Sentence ${index + 1}, blank ${partIndex}`));
+      const blank = element("button", "", "word-blank");
+      blank.type = "button";
+      blank.dataset.label = `Sentence ${index + 1}, blank ${partIndex}`;
+      fillBlank(blank, "");
+      blank.addEventListener("click", () => {
+        if (!selectedWord) return;
+        fillBlank(blank, selectedWord);
+        selectWord("");
+      });
+      blanks.push(blank);
+      line.append(blank);
     }
     line.append(part);
   });
   item.append(line);
+});
+
+keywords.addEventListener("reset", () => {
+  for (const blank of blanks) fillBlank(blank, "");
+  selectWord("");
 });
 
 const sections = [...document.querySelectorAll(".outline a")];
