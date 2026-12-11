@@ -25,14 +25,14 @@ const listeningDetails = [
 ];
 
 const vocabulary = [
-  ["The company received over 100 {applications} for the job they advertised."],
-  ["Is the salary fixed or is it {negotiable}?"],
-  ["My last employer gave me a very good {reference}."],
-  ["Isamu is {ambitious} and hopes to be CEO one day."],
-  ["Lee got a {management trainer} to help him train for the interview."],
-  ["I’m not sure if ambition is a(n) {strength} or a(n) {weakness}."],
-  ["If a job is suitable for beginners, it is a(n) {entry-level} position."],
-  ["To {shortlist} means to make a list of the most suitable {applicants}."]
+  ["The company received over 100 {} for the job they advertised."],
+  ["Is the salary fixed or is it {}?"],
+  ["My last employer gave me a very good {}."],
+  ["Isamu is {} and hopes to be CEO one day."],
+  ["Lee got a {} to help him train for the interview."],
+  ["I’m not sure if ambition is a(n) {} or a(n) {}."],
+  ["If a job is suitable for beginners, it is a(n) {} position."],
+  ["To {} means to make a list of the most suitable {}."]
 ];
 
 const wordBank = [
@@ -47,21 +47,13 @@ function element(tag, text, className) {
   return node;
 }
 
-function wordChoice(options, label, answer, explanation, fields) {
+function wordChoice(options, label) {
   const select = element("select");
   select.setAttribute("aria-label", label);
   for (const [value, name] of [["", "Choose…"], ...options]) {
     select.add(new Option(name, value));
   }
-  const feedback = element("span", "", "field-feedback");
-  feedback.id = `${fields.formId}-feedback-${fields.items.length + 1}`;
-  select.setAttribute("aria-describedby", feedback.id);
-  fields.items.push({
-    control: select, answer, explanation, feedback,
-    get value() { return select.value; },
-    set value(value) { select.value = value; }
-  });
-  return {select, feedback};
+  return select;
 }
 
 function exercise(formId, rows, buildRow) {
@@ -172,21 +164,16 @@ addListeningQuestions("details", listeningDetails, [
 
 const wordOptions = wordBank.map(word => [word, word]);
 document.getElementById("word-bank").append(...wordBank.map(word => element("li", word)));
-exercise("keywords", vocabulary, (item, [sentence], index, fields) => {
+exercise("keywords", vocabulary, (item, [sentence], index) => {
   const line = element("div", "", "word-question");
-  const feedbackItems = [];
-  const parts = sentence.split(/[{}]/);
+  const parts = sentence.split("{}");
   parts.forEach((part, partIndex) => {
-    if (partIndex % 2 === 0) {
-      line.append(part);
-      return;
+    if (partIndex) {
+      line.append(wordChoice(wordOptions, `Sentence ${index + 1}, blank ${partIndex}`));
     }
-    const number = (partIndex + 1) / 2;
-    const {select, feedback} = wordChoice(wordOptions, `Sentence ${index + 1}, blank ${number}`, part, part, fields);
-    line.append(select);
-    feedbackItems.push(feedback);
+    line.append(part);
   });
-  item.append(line, ...feedbackItems);
+  item.append(line);
 });
 
 const sections = [...document.querySelectorAll(".outline a")];
