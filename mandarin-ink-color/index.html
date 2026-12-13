@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f6f3ee">
   <meta name="description" content="看字的顏色，選出對應的答案。華語顏色反應遊戲。">
   <title>這是什麼顏色</title>
-  <link rel="stylesheet" href="style.css?v=four-options">
-  <script src="game.js?v=four-options" defer></script>
+  <link rel="stylesheet" href="style.css?v=advanced-levels">
+  <script src="game.js?v=advanced-levels" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -46,8 +46,9 @@
             <h2>難度</h2>
           </div>
           <div class="modes difficulties" aria-label="選擇難度">
-            <button class="mode" type="button" data-difficulty="basic" aria-pressed="true">基本｜有顏色提示</button>
-            <button class="mode" type="button" data-difficulty="advanced" aria-pressed="false">進階｜純文字</button>
+            <button class="mode" type="button" data-difficulty="basic" aria-pressed="true">基本 <small>顏色提示</small></button>
+            <button class="mode" type="button" data-difficulty="advanced" aria-pressed="false">進階一 <small>4 個選項</small></button>
+            <button class="mode" type="button" data-difficulty="advanced-six" aria-pressed="false">進階二 <small>6 個選項</small></button>
           </div>
           <button id="start" type="button">30秒挑戰</button>
           <div class="time-card">
@@ -62,7 +63,7 @@
         </div>
         <div class="board-tip">
           <p><strong>答對得 10 分</strong>，2.5 秒內答對，最多再加 10 分。</p>
-          <p class="keyboard">鍵盤也可用 <kbd>1</kbd>–<kbd>4</kbd> 選色。</p>
+          <p class="keyboard">鍵盤也可用 <kbd>1</kbd>–<kbd id="last-shortcut">4</kbd> 選色。</p>
         </div>
       </aside>
     </div>

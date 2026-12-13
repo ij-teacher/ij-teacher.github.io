@@ -64,6 +64,8 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
 .board h2 { margin: 0 0 8px; font-size: 1rem; }
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #e2d9eb; border-radius: 9px; padding: 3px; background: #f3eef7; }
 .mode { border: 0; border-radius: 6px; padding: 7px 2px; min-height: 36px; font-size: .84rem; font-weight: 750; background: transparent; }
+.difficulties { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.difficulties small { display: block; font-size: .69rem; font-weight: 500; }
 .mode[aria-pressed="true"] { background: #fffdfa; color: #5435a5; box-shadow: 0 1px 2px #39275022; }
 .time-card { margin-top: 13px; }
 .time-card > div:first-child, .record { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -115,6 +117,7 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
   .swatch { width: 14px; height: 14px; }
 }
 
+.choices[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .choices[data-difficulty="advanced"] .choice {
   grid-template-columns: 1fr auto;
   background: #fff;
