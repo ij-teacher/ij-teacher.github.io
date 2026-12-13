@@ -9,15 +9,13 @@ const colors = [
   {label: "紫色", pinyin: "zǐ sè", ink: "#cca0ff"}
 ];
 const roundLength = 30_000;
-const bestKey = () => difficulty === "advanced" ? "mandarin-ink-color-best-advanced" : "mandarin-ink-color-best";
+const bestKey = () => `mandarin-ink-color-best-10pt-${difficulty}`;
 const get = id => document.getElementById(id);
 const stage = get("stage");
 const word = get("word");
 const feedback = get("feedback");
 const startButton = get("start");
-const modeButtons = [...document.querySelectorAll("[data-mode]")];
 const difficultyButtons = [...document.querySelectorAll("button[data-difficulty]")];
-const settingsButtons = [...modeButtons, ...difficultyButtons];
 const choices = get("choices");
 const choiceButtons = colors.map(({label, pinyin, ink}, index) => {
   const button = document.createElement("button");
@@ -45,7 +43,6 @@ const choiceButtons = colors.map(({label, pinyin, ink}, index) => {
   return button;
 });
 
-let mode = "timed";
 let difficulty = "basic";
 let phase = "ready";
 let score = 0;
@@ -97,11 +94,9 @@ function updateStats() {
 }
 
 function updateTime(ms) {
-  const timed = mode === "timed";
-  const seconds = timed ? String(Math.ceil(ms / 1000)) : "不限時";
+  const seconds = String(Math.ceil(ms / 1000));
   if (get("seconds").textContent !== seconds) get("seconds").textContent = seconds;
-  get("seconds-unit").hidden = !timed;
-  get("meter").style.transform = `scaleX(${timed ? ms / roundLength : 1})`;
+  get("meter").style.transform = `scaleX(${ms / roundLength})`;
 }
 
 function setChoices(enabled) {
@@ -123,13 +118,13 @@ function ready() {
   showPrompt({text: 0, ink: 1});
   setChoices(false);
   startButton.disabled = false;
-  startButton.textContent = mode === "timed" ? "開始挑戰 →" : "開始練習 →";
+  startButton.textContent = "30秒挑戰";
   updateTime(roundLength);
   updateStats();
 }
 
 function nextQuestion() {
-  if (mode === "timed" && performance.now() >= deadline) {
+  if (performance.now() >= deadline) {
     finish();
     return;
   }
@@ -156,14 +151,14 @@ function start() {
   prompt = null;
   get("result").hidden = true;
   word.hidden = false;
-  get("stage-label").textContent = mode === "timed" ? "30 秒挑戰" : "自由練習";
-  startButton.textContent = mode === "timed" ? "挑戰進行中" : "結束練習";
-  startButton.disabled = mode === "timed";
-  settingsButtons.forEach(button => { button.disabled = true; });
+  get("stage-label").textContent = "挑戰中";
+  startButton.textContent = "挑戰進行中";
+  startButton.disabled = true;
+  difficultyButtons.forEach(button => { button.disabled = true; });
   updateStats();
   updateTime(roundLength);
   deadline = performance.now() + roundLength;
-  if (mode === "timed") ticker = setInterval(tick, 100);
+  ticker = setInterval(tick, 100);
   nextQuestion();
 }
 
@@ -174,13 +169,13 @@ function tick() {
 }
 
 function pointsFor(ms) {
-  return 100 + Math.max(0, Math.round(100 * (1 - ms / 2500)));
+  return 10 + Math.max(0, Math.round(10 * (1 - ms / 2500)));
 }
 
 function answer(index) {
   if (phase !== "question") return;
   const now = performance.now();
-  if (mode === "timed" && now >= deadline) {
+  if (now >= deadline) {
     finish();
     return;
   }
@@ -211,12 +206,10 @@ function finish() {
   clearInterval(ticker);
   clearTimeout(nextTimer);
   phase = "done";
-  if (mode === "timed") {
-    updateTime(0);
-    if (score > best) {
-      best = score;
-      try { localStorage.setItem(bestKey(), String(best)); } catch {}
-    }
+  updateTime(0);
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem(bestKey(), String(best)); } catch {}
   }
   updateStats();
   stage.dataset.state = "done";
@@ -224,23 +217,15 @@ function finish() {
   get("round-label").textContent = "";
   word.hidden = true;
   get("result").hidden = false;
-  get("result-title").textContent = mode === "timed" ? "挑戰結束" : "練習結束";
+  get("result-title").textContent = "挑戰結束";
   get("result-score").textContent = `${score} 分`;
   feedback.textContent = `答對 ${correctCount} 題，共作答 ${attempts} 題。`;
   setChoices(false);
-  settingsButtons.forEach(button => { button.disabled = false; });
+  difficultyButtons.forEach(button => { button.disabled = false; });
   startButton.disabled = false;
-  startButton.textContent = "再玩一次 →";
+  startButton.textContent = "30秒挑戰";
 }
 
-for (const button of modeButtons) {
-  button.addEventListener("click", () => {
-    if (mode === button.dataset.mode) return;
-    mode = button.dataset.mode;
-    modeButtons.forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
-    ready();
-  });
-}
 for (const button of difficultyButtons) {
   button.addEventListener("click", () => {
     if (difficulty === button.dataset.difficulty) return;
@@ -251,10 +236,7 @@ for (const button of difficultyButtons) {
     ready();
   });
 }
-startButton.addEventListener("click", () => {
-  if (phase === "question" || phase === "feedback") finish();
-  else start();
-});
+startButton.addEventListener("click", start);
 document.addEventListener("keydown", event => {
   if (phase !== "question" || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   if (/^[1-6]$/.test(event.key)) {

@@ -63,7 +63,6 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
 .board-top, .board-tip { padding: 14px; }
 .board h2 { margin: 0 0 8px; font-size: 1rem; }
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #e2d9eb; border-radius: 9px; padding: 3px; background: #f3eef7; }
-.difficulties { margin-top: 7px; }
 .mode { border: 0; border-radius: 6px; padding: 7px 2px; min-height: 36px; font-size: .84rem; font-weight: 750; background: transparent; }
 .mode[aria-pressed="true"] { background: #fffdfa; color: #5435a5; box-shadow: 0 1px 2px #39275022; }
 .time-card { margin-top: 13px; }
@@ -80,7 +79,7 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
 .stats strong { font-size: 1.55rem; line-height: 1.22; font-variant-numeric: tabular-nums; }
 .record { margin: 9px 0 11px; }
 .record strong { color: var(--ink); }
-#start { width: 100%; min-height: 44px; border: 0; border-radius: 9px; background: var(--lime); font-weight: 850; }
+#start { width: 100%; margin-top: 8px; min-height: 44px; border: 0; border-radius: 9px; background: var(--lime); font-weight: 850; }
 #start:not(:disabled):hover { background: #cce65d; }
 #start:disabled { background: #efe9f4; color: #625970; }
 .board-tip { border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
@@ -94,14 +93,13 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
   .board-top { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 8px; }
   .board-heading, .board-tip .keyboard, .record { display: none; }
   .board-tip { padding: 5px 9px; font-size: .74rem; }
-  .modes, #start { grid-column: span 1; }
-  .difficulties { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .difficulties, #start { grid-column: 1 / -1; }
   .time-card { margin: 0; padding-inline: 5px; align-self: center; }
   .stats { margin: 0; }
   .stats > div { padding: 3px 6px; }
   .stats span { font-size: .7rem; }
   .stats strong { font-size: 1.05rem; }
-  #start { grid-row: 1; grid-column: 2; min-height: 39px; }
+  #start { margin-top: 0; min-height: 39px; }
   .stage { min-height: 200px; }
   .choice { min-height: 54px; gap: 6px; padding: 5px 7px; grid-template-columns: auto 1fr; }
   .choice kbd { display: none; }
