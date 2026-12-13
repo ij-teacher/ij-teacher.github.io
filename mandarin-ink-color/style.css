@@ -43,7 +43,7 @@ h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.35rem); line-height: 1.11; lette
 #stage-label { background: #3e3159; border-radius: 99px; padding: .2rem .72rem; font-size: .78rem; font-weight: 750; }
 #round-label { color: #dfd3f5; font-size: .8rem; font-variant-numeric: tabular-nums; }
 .stage-center { display: grid; place-items: center; text-align: center; padding: .65rem 0; }
-.word { margin: 0; color: #83a8ff; font-size: clamp(3.2rem, 11vw, 7.35rem); line-height: 1.34; font-weight: 900; letter-spacing: -.045em; }
+.word { margin: 0; color: #83a8ff; font-size: clamp(3.7rem, 14vw, 9rem); line-height: 1.2; font-weight: 900; letter-spacing: -.025em; }
 .feedback { min-height: 1.6em; margin: 0; color: #ebe2f6; text-align: center; font-size: .9rem; }
 .stage[data-state="correct"] .feedback { color: #b3f4cc; }
 .stage[data-state="wrong"] .feedback { color: #ffc4cc; }
