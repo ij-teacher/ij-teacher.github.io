@@ -43,7 +43,7 @@ h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.35rem); line-height: 1.11; lette
 .stage[data-state="wrong"] .feedback { color: #ffc4cc; }
 #result h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 2.35rem); }
 #result-score { margin: .4rem 0 0; color: var(--lime); font-size: clamp(1.55rem, 5vw, 3.35rem); font-weight: 850; }
-.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
+.choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
 .choice {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
   text-align: left; min-height: 68px; padding: 8px 10px;
@@ -101,6 +101,7 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
   .stats strong { font-size: 1.05rem; }
   #start { margin-top: 0; min-height: 39px; }
   .stage { min-height: 200px; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .choice { min-height: 54px; gap: 6px; padding: 5px 7px; grid-template-columns: auto 1fr; }
   .choice kbd { display: none; }
   .swatch { width: 18px; height: 18px; }

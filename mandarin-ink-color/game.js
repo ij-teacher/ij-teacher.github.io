@@ -9,6 +9,7 @@ const colors = [
   {label: "紫色", pinyin: "zǐ sè", ink: "#cca0ff"}
 ];
 const roundLength = 30_000;
+const choiceCount = 4;
 const bestKey = () => `mandarin-ink-color-best-10pt-${difficulty}`;
 const get = id => document.getElementById(id);
 const stage = get("stage");
@@ -17,22 +18,18 @@ const feedback = get("feedback");
 const startButton = get("start");
 const difficultyButtons = [...document.querySelectorAll("button[data-difficulty]")];
 const choices = get("choices");
-const choiceButtons = colors.map(({label, pinyin, ink}, index) => {
+const choiceControls = Array.from({length: choiceCount}, (_, index) => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "choice";
-  button.setAttribute("aria-label", label);
   button.setAttribute("aria-keyshortcuts", String(index + 1));
-  button.style.setProperty("--swatch", ink);
   const swatch = document.createElement("span");
   swatch.className = "swatch";
   swatch.setAttribute("aria-hidden", "true");
   const text = document.createElement("div");
   const name = document.createElement("strong");
-  name.textContent = label;
   const pronunciation = document.createElement("small");
   pronunciation.lang = "zh-Latn";
-  pronunciation.textContent = pinyin;
   text.append(name, pronunciation);
   const shortcut = document.createElement("kbd");
   shortcut.textContent = index + 1;
@@ -40,7 +37,7 @@ const choiceButtons = colors.map(({label, pinyin, ink}, index) => {
   button.append(swatch, text, shortcut);
   button.addEventListener("click", () => answer(index));
   choices.append(button);
-  return button;
+  return {button, name, pronunciation};
 });
 
 let difficulty = "basic";
@@ -56,6 +53,7 @@ let ticker;
 let nextTimer;
 let deck = [];
 let prompt = null;
+let offeredColors = [];
 function loadBest() {
   try {
     const saved = Number(localStorage.getItem(bestKey()));
@@ -81,6 +79,22 @@ function makeDeck() {
   ));
 }
 
+function optionsFor({text, ink}) {
+  const remaining = colors.map((_, index) => index).filter(index => index !== text && index !== ink);
+  return shuffle([text, ink, ...shuffle(remaining).slice(0, choiceCount - 2)]);
+}
+
+function showChoices(options) {
+  offeredColors = options;
+  choiceControls.forEach(({button, name, pronunciation}, index) => {
+    const {label, pinyin, ink} = colors[options[index]];
+    name.textContent = label;
+    pronunciation.textContent = pinyin;
+    button.setAttribute("aria-label", label);
+    button.style.setProperty("--swatch", ink);
+  });
+}
+
 function showPrompt({text, ink}) {
   word.textContent = colors[text].label;
   word.style.color = colors[ink].ink;
@@ -100,7 +114,7 @@ function updateTime(ms) {
 }
 
 function setChoices(enabled) {
-  for (const button of choiceButtons) {
+  for (const {button} of choiceControls) {
     button.disabled = !enabled;
     delete button.dataset.feedback;
   }
@@ -116,6 +130,7 @@ function ready() {
   get("result").hidden = true;
   word.hidden = false;
   showPrompt({text: 0, ink: 1});
+  showChoices([0, 1, 2, 3]);
   setChoices(false);
   startButton.disabled = false;
   startButton.textContent = "30秒挑戰";
@@ -137,6 +152,7 @@ function nextQuestion() {
   }
   prompt = deck.pop();
   showPrompt(prompt);
+  showChoices(optionsFor(prompt));
   stage.dataset.state = "playing";
   get("round-label").textContent = `第 ${attempts + 1} 題`;
   feedback.textContent = difficulty === "advanced" ? "選出字體顏色的名稱。" : "選出這個字顯示的顏色。";
@@ -182,20 +198,21 @@ function answer(index) {
 
   phase = "feedback";
   attempts++;
-  if (index === prompt.ink) {
+  const correctIndex = offeredColors.indexOf(prompt.ink);
+  if (index === correctIndex) {
     const points = pointsFor(now - shownAt);
     score += points;
     correctCount++;
     streak++;
     stage.dataset.state = "correct";
-    choiceButtons[index].dataset.feedback = "correct";
+    choiceControls[index].button.dataset.feedback = "correct";
     feedback.textContent = `答對了！＋${points} 分`;
     nextTimer = setTimeout(nextQuestion, 350);
   } else {
     streak = 0;
     stage.dataset.state = "wrong";
-    choiceButtons[index].dataset.feedback = "wrong";
-    choiceButtons[prompt.ink].dataset.feedback = "correct";
+    choiceControls[index].button.dataset.feedback = "wrong";
+    choiceControls[correctIndex].button.dataset.feedback = "correct";
     feedback.textContent = `字體顏色是${colors[prompt.ink].label}。`;
     nextTimer = setTimeout(nextQuestion, 700);
   }
@@ -239,7 +256,7 @@ for (const button of difficultyButtons) {
 startButton.addEventListener("click", start);
 document.addEventListener("keydown", event => {
   if (phase !== "question" || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-  if (/^[1-6]$/.test(event.key)) {
+  if (/^[1-4]$/.test(event.key)) {
     event.preventDefault();
     answer(Number(event.key) - 1);
   }
