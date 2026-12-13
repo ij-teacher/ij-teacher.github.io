@@ -45,7 +45,7 @@ h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.35rem); line-height: 1.11; lette
 #result-score { margin: .4rem 0 0; color: var(--lime); font-size: clamp(1.55rem, 5vw, 3.35rem); font-weight: 850; }
 .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
 .choice {
-  --card-side: 28px;
+  --large-swatch-size: 20px;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px;
   text-align: center; min-height: 68px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 11px;
@@ -55,9 +55,9 @@ h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.35rem); line-height: 1.11; lette
 .choice:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
 .choice[data-feedback="correct"] { border-color: #198a63; background: #eafff3; box-shadow: 0 2px 0 #9fdabb; }
 .choice[data-feedback="wrong"] { border-color: #ba3c57; background: #fff0f3; box-shadow: 0 2px 0 #e8adb8; }
-.swatch { display: block; grid-column: 1; grid-row: 1; justify-self: end; margin-inline-end: 4px; width: 23px; height: 23px; border-radius: 50%; background: var(--swatch); border: 1px solid #261c422f; }
-.choice.large-swatch .swatch { width: var(--card-side); height: var(--card-side); }
-.choice strong { grid-column: 2; grid-row: 1; justify-self: center; font-size: 1rem; line-height: 1.25; white-space: nowrap; }
+.swatch { display: block; grid-column: 1; grid-row: 1; justify-self: end; margin-inline-end: 4px; width: 17px; height: 17px; border-radius: 50%; background: var(--swatch); border: 1px solid #261c422f; }
+.choice.large-swatch .swatch { width: var(--large-swatch-size); height: var(--large-swatch-size); }
+.choice strong { grid-column: 2; grid-row: 1; justify-self: center; font-size: clamp(1.18rem, 2.4vw, 1.4rem); line-height: 1.25; white-space: nowrap; }
 .choice kbd { grid-column: 3; grid-row: 1; justify-self: end; }
 kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; border-radius: 4px; background: #f4eff9; color: #514163; padding: .12em .36em; }
 .board { background: #fffdfa; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 0 #e8e0e8; }
@@ -131,9 +131,9 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
   #start { margin-top: 0; min-height: 54px; font-size: 1.25rem; }
   .stage { min-height: 200px; }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .choice { --card-side: 22px; min-height: 54px; padding: 5px 7px; }
+  .choice { --large-swatch-size: 16px; min-height: 54px; padding: 5px 7px; }
   .choice kbd { display: none; }
-  .swatch { width: 18px; height: 18px; }
+  .swatch { width: 13px; height: 13px; }
 }
 @media (max-width: 355px) {
   .intro { gap: 9px; }
