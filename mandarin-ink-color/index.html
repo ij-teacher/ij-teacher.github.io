@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ee">
+  <meta name="description" content="看字的顏色，挑選正確的色票。華語顏色反應遊戲。">
+  <title>這是什麼顏色</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="intro">
+      <p class="eyebrow">華語反應遊戲</p>
+      <h1>這是什麼顏色</h1>
+      <p class="rule">看字的顏色，選出對應的色票。</p>
+      <p class="translation" lang="en">Pick the ink color, not the color the word names.</p>
+    </header>
+    <div class="layout">
+      <section class="game" aria-label="遊戲區">
+        <div class="stage" id="stage" data-state="ready">
+          <div class="stage-header">
+            <span id="stage-label">範例</span>
+            <span id="round-label"></span>
+          </div>
+          <div class="stage-center">
+            <p class="word" id="word" role="img">紅色</p>
+            <div id="result" hidden>
+              <h2 id="result-title">挑戰結束</h2>
+              <p id="result-score"></p>
+            </div>
+          </div>
+          <p id="feedback" class="feedback" role="status">「紅色」是用藍色顯示的，所以選藍色。</p>
+        </div>
+        <div class="choices" id="choices" aria-label="顏色選項"></div>
+      </section>
+      <aside class="board" aria-label="遊戲設定和分數">
+        <div class="board-top">
+          <div class="board-heading">
+            <h2>遊戲模式</h2>
+          </div>
+          <div class="modes" aria-label="選擇遊戲模式">
+            <button class="mode" type="button" data-mode="timed" aria-pressed="true">30 秒挑戰</button>
+            <button class="mode" type="button" data-mode="practice" aria-pressed="false">自由練習</button>
+          </div>
+          <div class="time-card">
+            <div><span>剩餘時間</span><strong id="time"><span id="seconds">30</span> <small id="seconds-unit">秒</small></strong></div>
+            <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+          </div>
+          <div class="stats">
+            <div><span>得分</span><strong id="score">0</strong></div>
+            <div><span>連續答對</span><strong id="streak">0</strong></div>
+          </div>
+          <p class="record">挑戰最高分 <strong id="record">0</strong></p>
+          <button id="start" type="button">開始挑戰 <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="board-tip">
+          <p><strong>答對得 100 分</strong>，2.5 秒內答對，最多再加 100 分。</p>
+          <p class="keyboard">鍵盤也可用 <kbd>1</kbd>–<kbd>6</kbd> 選色。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
