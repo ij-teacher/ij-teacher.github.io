@@ -9,13 +9,16 @@ const colors = [
   {label: "紫色", pinyin: "zǐ sè", ink: "#cca0ff"}
 ];
 const roundLength = 30_000;
-const bestKey = "mandarin-ink-color-best";
+const bestKey = () => difficulty === "advanced" ? "mandarin-ink-color-best-advanced" : "mandarin-ink-color-best";
 const get = id => document.getElementById(id);
 const stage = get("stage");
 const word = get("word");
 const feedback = get("feedback");
 const startButton = get("start");
-const modeButtons = [...document.querySelectorAll(".mode")];
+const modeButtons = [...document.querySelectorAll("[data-mode]")];
+const difficultyButtons = [...document.querySelectorAll("button[data-difficulty]")];
+const settingsButtons = [...modeButtons, ...difficultyButtons];
+const choices = get("choices");
 const choiceButtons = colors.map(({label, pinyin, ink}, index) => {
   const button = document.createElement("button");
   button.type = "button";
@@ -38,11 +41,12 @@ const choiceButtons = colors.map(({label, pinyin, ink}, index) => {
   shortcut.setAttribute("aria-hidden", "true");
   button.append(swatch, text, shortcut);
   button.addEventListener("click", () => answer(index));
-  get("choices").append(button);
+  choices.append(button);
   return button;
 });
 
 let mode = "timed";
+let difficulty = "basic";
 let phase = "ready";
 let score = 0;
 let correctCount = 0;
@@ -55,12 +59,16 @@ let ticker;
 let nextTimer;
 let deck = [];
 let prompt = null;
-try {
-  const saved = Number(localStorage.getItem(bestKey));
-  if (Number.isSafeInteger(saved) && saved >= 0) best = saved;
-} catch {
-  // The game can run without local storage.
+function loadBest() {
+  try {
+    const saved = Number(localStorage.getItem(bestKey()));
+    return Number.isSafeInteger(saved) && saved >= 0 ? saved : 0;
+  } catch {
+    return 0;
+  }
 }
+best = loadBest();
+
 
 function shuffle(items) {
   for (let i = items.length - 1; i > 0; i--) {
@@ -136,7 +144,7 @@ function nextQuestion() {
   showPrompt(prompt);
   stage.dataset.state = "playing";
   get("round-label").textContent = `第 ${attempts + 1} 題`;
-  feedback.textContent = "選出這個字顯示的顏色。";
+  feedback.textContent = difficulty === "advanced" ? "選出字體顏色的名稱。" : "選出這個字顯示的顏色。";
   setChoices(true);
   shownAt = performance.now();
   phase = "question";
@@ -151,7 +159,7 @@ function start() {
   get("stage-label").textContent = mode === "timed" ? "30 秒挑戰" : "自由練習";
   startButton.textContent = mode === "timed" ? "挑戰進行中" : "結束練習";
   startButton.disabled = mode === "timed";
-  modeButtons.forEach(button => { button.disabled = true; });
+  settingsButtons.forEach(button => { button.disabled = true; });
   updateStats();
   updateTime(roundLength);
   deadline = performance.now() + roundLength;
@@ -207,7 +215,7 @@ function finish() {
     updateTime(0);
     if (score > best) {
       best = score;
-      try { localStorage.setItem(bestKey, String(best)); } catch {}
+      try { localStorage.setItem(bestKey(), String(best)); } catch {}
     }
   }
   updateStats();
@@ -220,7 +228,7 @@ function finish() {
   get("result-score").textContent = `${score} 分`;
   feedback.textContent = `答對 ${correctCount} 題，共作答 ${attempts} 題。`;
   setChoices(false);
-  modeButtons.forEach(button => { button.disabled = false; });
+  settingsButtons.forEach(button => { button.disabled = false; });
   startButton.disabled = false;
   startButton.textContent = "再玩一次 →";
 }
@@ -230,6 +238,16 @@ for (const button of modeButtons) {
     if (mode === button.dataset.mode) return;
     mode = button.dataset.mode;
     modeButtons.forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
+    ready();
+  });
+}
+for (const button of difficultyButtons) {
+  button.addEventListener("click", () => {
+    if (difficulty === button.dataset.difficulty) return;
+    difficulty = button.dataset.difficulty;
+    choices.dataset.difficulty = difficulty;
+    difficultyButtons.forEach(choice => choice.setAttribute("aria-pressed", String(choice === button)));
+    best = loadBest();
     ready();
   });
 }

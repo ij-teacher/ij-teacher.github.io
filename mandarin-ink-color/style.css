@@ -63,6 +63,7 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
 .board-top, .board-tip { padding: 14px; }
 .board h2 { margin: 0 0 8px; font-size: 1rem; }
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #e2d9eb; border-radius: 9px; padding: 3px; background: #f3eef7; }
+.difficulties { margin-top: 7px; }
 .mode { border: 0; border-radius: 6px; padding: 7px 2px; min-height: 36px; font-size: .84rem; font-weight: 750; background: transparent; }
 .mode[aria-pressed="true"] { background: #fffdfa; color: #5435a5; box-shadow: 0 1px 2px #39275022; }
 .time-card { margin-top: 13px; }
@@ -94,6 +95,7 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
   .board-heading, .board-tip .keyboard, .record { display: none; }
   .board-tip { padding: 5px 9px; font-size: .74rem; }
   .modes, #start { grid-column: span 1; }
+  .difficulties { grid-column: 1 / -1; grid-row: 2; margin: 0; }
   .time-card { margin: 0; padding-inline: 5px; align-self: center; }
   .stats { margin: 0; }
   .stats > div { padding: 3px 6px; }
@@ -112,4 +114,22 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
   .choice { gap: 4px; padding-inline: 5px; }
   .choice small { font-size: .69rem; }
   .swatch { width: 14px; height: 14px; }
+}
+
+.choices[data-difficulty="advanced"] .choice {
+  grid-template-columns: 1fr auto;
+  background: #fff;
+  color: #202020;
+  border-color: #d4d4d4;
+  box-shadow: 0 2px 0 #d4d4d4;
+}
+.choices[data-difficulty="advanced"] .swatch { display: none; }
+.choices[data-difficulty="advanced"] .choice small { color: #575757; }
+.choices[data-difficulty="advanced"] kbd { background: #f2f2f2; color: #404040; border-color: #d4d4d4; }
+.choices[data-difficulty="advanced"] .choice:not(:disabled):hover,
+.choices[data-difficulty="advanced"] .choice[data-feedback] { border-color: #555; }
+.choices[data-difficulty="advanced"] .choice[data-feedback="wrong"] { border-style: dashed; }
+.choices[data-difficulty="advanced"] .choice:focus-visible { outline-color: #444; }
+@media (max-width: 700px) {
+  .choices[data-difficulty="advanced"] .choice { grid-template-columns: 1fr; }
 }
