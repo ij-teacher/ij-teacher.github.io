@@ -1,11 +1,11 @@
 "use strict";
 
 const colors = [
-  {label: "紅色", ink: "#ff697e"},
+  {label: "紅色", ink: "#fa3b57", largeSwatch: true},
   {label: "藍色", ink: "#83a8ff"},
   {label: "綠色", ink: "#50da9f"},
   {label: "黃色", ink: "#ffdc62"},
-  {label: "橘色", ink: "#ff9c63"},
+  {label: "橘色", ink: "#ff8a18", largeSwatch: true},
   {label: "紫色", ink: "#cca0ff"}
 ];
 const roundLength = 30_000;
@@ -91,10 +91,11 @@ function showChoices(options) {
   choiceControls.forEach(({button, name}, index) => {
     button.hidden = index >= options.length;
     if (button.hidden) return;
-    const {label, ink} = colors[options[index]];
+    const {label, ink, largeSwatch = false} = colors[options[index]];
     name.textContent = label;
     button.setAttribute("aria-label", label);
     button.style.setProperty("--swatch", ink);
+    button.classList.toggle("large-swatch", largeSwatch);
   });
 }
 
