@@ -1,12 +1,12 @@
 "use strict";
 
 const colors = [
-  {label: "紅色", pinyin: "hóng sè", ink: "#ff697e"},
-  {label: "藍色", pinyin: "lán sè", ink: "#83a8ff"},
-  {label: "綠色", pinyin: "lǜ sè", ink: "#50da9f"},
-  {label: "黃色", pinyin: "huáng sè", ink: "#ffdc62"},
-  {label: "橘色", pinyin: "jú sè", ink: "#ff9c63"},
-  {label: "紫色", pinyin: "zǐ sè", ink: "#cca0ff"}
+  {label: "紅色", ink: "#ff697e"},
+  {label: "藍色", ink: "#83a8ff"},
+  {label: "綠色", ink: "#50da9f"},
+  {label: "黃色", ink: "#ffdc62"},
+  {label: "橘色", ink: "#ff9c63"},
+  {label: "紫色", ink: "#cca0ff"}
 ];
 const roundLength = 30_000;
 const levels = {
@@ -30,18 +30,14 @@ const choiceControls = colors.map((_, index) => {
   const swatch = document.createElement("span");
   swatch.className = "swatch";
   swatch.setAttribute("aria-hidden", "true");
-  const text = document.createElement("div");
   const name = document.createElement("strong");
-  const pronunciation = document.createElement("small");
-  pronunciation.lang = "zh-Latn";
-  text.append(name, pronunciation);
   const shortcut = document.createElement("kbd");
   shortcut.textContent = index + 1;
   shortcut.setAttribute("aria-hidden", "true");
-  button.append(swatch, text, shortcut);
+  button.append(swatch, name, shortcut);
   button.addEventListener("click", () => answer(index));
   choices.append(button);
-  return {button, name, pronunciation};
+  return {button, name};
 });
 
 let difficulty = "basic";
@@ -92,12 +88,11 @@ function showChoices(options) {
   offeredColors = options;
   choices.dataset.count = options.length;
   get("last-shortcut").textContent = options.length;
-  choiceControls.forEach(({button, name, pronunciation}, index) => {
+  choiceControls.forEach(({button, name}, index) => {
     button.hidden = index >= options.length;
     if (button.hidden) return;
-    const {label, pinyin, ink} = colors[options[index]];
+    const {label, ink} = colors[options[index]];
     name.textContent = label;
-    pronunciation.textContent = pinyin;
     button.setAttribute("aria-label", label);
     button.style.setProperty("--swatch", ink);
   });
