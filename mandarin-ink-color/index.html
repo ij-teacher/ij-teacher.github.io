@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f6f3ee">
   <meta name="description" content="看字的顏色，選出對應的答案。華語顏色反應遊戲。">
   <title>這是什麼顏色</title>
-  <link rel="stylesheet" href="style.css?v=large-challenge">
-  <script src="game.js?v=centered-colors" defer></script>
+  <link rel="stylesheet" href="style.css?v=clock-button">
+  <script src="game.js?v=clock-button" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -50,7 +50,10 @@
             <button class="mode" type="button" data-difficulty="advanced" aria-pressed="false">進階一 <small>4 個選項</small></button>
             <button class="mode" type="button" data-difficulty="advanced-six" aria-pressed="false">進階二 <small>6 個選項</small></button>
           </div>
-          <button id="start" type="button">30秒挑戰</button>
+          <button id="start" type="button">
+            <span class="start-clock" aria-hidden="true"></span>
+            <span id="start-label">30秒挑戰</span>
+          </button>
           <div class="time-card">
             <div><span>剩餘時間</span><strong id="time"><span id="seconds">30</span> <small>秒</small></strong></div>
             <div class="meter" aria-hidden="true"><span id="meter"></span></div>

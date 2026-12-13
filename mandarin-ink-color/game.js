@@ -20,6 +20,7 @@ const stage = get("stage");
 const word = get("word");
 const feedback = get("feedback");
 const startButton = get("start");
+const startLabel = get("start-label");
 const difficultyButtons = [...document.querySelectorAll("button[data-difficulty]")];
 const choices = get("choices");
 const choiceControls = colors.map((_, index) => {
@@ -137,7 +138,7 @@ function ready() {
   showChoices(colors.slice(0, levels[difficulty].count).map((_, index) => index));
   setChoices(false);
   startButton.disabled = false;
-  startButton.textContent = "30秒挑戰";
+  startLabel.textContent = "30秒挑戰";
   updateTime(roundLength);
   updateStats();
 }
@@ -172,7 +173,7 @@ function start() {
   get("result").hidden = true;
   word.hidden = false;
   get("stage-label").textContent = "挑戰中";
-  startButton.textContent = "挑戰進行中";
+  startLabel.textContent = "挑戰進行中";
   startButton.disabled = true;
   difficultyButtons.forEach(button => { button.disabled = true; });
   updateStats();
@@ -244,7 +245,7 @@ function finish() {
   setChoices(false);
   difficultyButtons.forEach(button => { button.disabled = false; });
   startButton.disabled = false;
-  startButton.textContent = "30秒挑戰";
+  startLabel.textContent = "30秒挑戰";
 }
 
 for (const button of difficultyButtons) {
