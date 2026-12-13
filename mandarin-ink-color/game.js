@@ -1,12 +1,13 @@
 "use strict";
 
 const colors = [
-  {label: "紅色", ink: "#fa3b57", largeSwatch: true},
+  {label: "紅色", ink: "#f3314c", largeSwatch: true},
   {label: "藍色", ink: "#83a8ff"},
   {label: "綠色", ink: "#50da9f"},
-  {label: "黃色", ink: "#ffdc62"},
-  {label: "橘色", ink: "#ff8a18", largeSwatch: true},
-  {label: "紫色", ink: "#cca0ff"}
+  {label: "黃色", ink: "#e4b700"},
+  {label: "橘色", ink: "#ff790a", largeSwatch: true},
+  {label: "紫色", ink: "#cca0ff"},
+  {label: "咖啡色", ink: "#b47d5b"}
 ];
 const roundLength = 30_000;
 const levels = {
@@ -23,7 +24,8 @@ const startButton = get("start");
 const startLabel = get("start-label");
 const difficultyButtons = [...document.querySelectorAll("button[data-difficulty]")];
 const choices = get("choices");
-const choiceControls = colors.map((_, index) => {
+const maxChoices = Math.max(...Object.values(levels).map(level => level.count));
+const choiceControls = Array.from({length: maxChoices}, (_, index) => {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "choice";
