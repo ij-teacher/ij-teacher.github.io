@@ -52,15 +52,43 @@ h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.35rem); line-height: 1.11; lette
 .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
 .choice {
   --large-swatch-size: 20px;
+  position: relative;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px;
   text-align: center; min-height: 68px; padding: 8px 10px;
   border: 1px solid var(--line); border-radius: 12px;
   background: #fffdfa; box-shadow: 0 2px 0 #ddd4e2, 0 4px 10px #261e370a;
+  transition: transform 110ms ease, box-shadow 110ms ease, border-color 130ms ease;
 }
-.choice:not(:disabled):hover { border-color: var(--purple); }
+.choices:not([data-difficulty="advanced"]) .choice:not([data-feedback]) {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--swatch) 16%, #fffdfa), #fffdfa 72%);
+  border-color: color-mix(in srgb, var(--swatch) 30%, var(--line));
+}
+@media (hover: hover) {
+  .choice:not(:disabled):hover { border-color: var(--purple); transform: translateY(-2px); }
+}
 .choice:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
-.choice[data-feedback="correct"] { border-color: #198a63; background: #eafff3; box-shadow: 0 2px 0 #9fdabb; }
-.choice[data-feedback="wrong"] { border-color: #ba3c57; background: #fff0f3; box-shadow: 0 2px 0 #e8adb8; }
+.choice[data-feedback="correct"] {
+  --mark-ink: #146245; --mark-bg: #cbedda;
+  border-color: #198a63; background: #eafff3; box-shadow: 0 2px 0 #9fdabb;
+}
+.choice[data-feedback="wrong"] {
+  --mark-ink: #8f2840; --mark-bg: #f5d4db;
+  border-color: #ba3c57; background: #fff0f3; box-shadow: 0 2px 0 #e8adb8;
+}
+.choice[data-feedback] kbd { visibility: hidden; }
+.choice[data-feedback]::after {
+  content: "";
+  position: absolute; inset-inline-end: 7px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 19px; height: 19px;
+  border-radius: 50%; background: var(--mark-bg); color: var(--mark-ink);
+  font: 800 14px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+.choice[data-feedback="correct"]::after { content: "✓"; }
+.choice[data-feedback="wrong"]::after { content: "×"; }
+@media (prefers-reduced-motion: reduce) {
+  .choice { transition: none; }
+}
 .swatch { display: block; grid-column: 1; grid-row: 1; justify-self: end; margin-inline-end: 4px; width: 17px; height: 17px; border-radius: 50%; background: var(--swatch); border: 1px solid #261c422f; }
 .choice.large-swatch .swatch { width: var(--large-swatch-size); height: var(--large-swatch-size); }
 .choice strong { grid-column: 2; grid-row: 1; justify-self: center; font-size: clamp(1.18rem, 2.4vw, 1.4rem); line-height: 1.25; white-space: nowrap; }
@@ -156,7 +184,9 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
 
 .choices[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .choices[data-difficulty="advanced"] .choice {
-  background: #fff;
+  --mark-ink: #222;
+  --mark-bg: #e7e7e7;
+  background: linear-gradient(160deg, #f4f4f4, #fff 68%) #fff;
   color: #202020;
   border-color: #d4d4d4;
   box-shadow: 0 2px 0 #d4d4d4;
@@ -165,9 +195,11 @@ kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; borde
 .choices[data-difficulty="advanced"] kbd { background: #f2f2f2; color: #404040; border-color: #d4d4d4; }
 .choices[data-difficulty="advanced"] .choice:not(:disabled):hover,
 .choices[data-difficulty="advanced"] .choice[data-feedback] { border-color: #555; }
-.choices[data-difficulty="advanced"] .choice[data-feedback="wrong"] { border-style: dashed; }
+.choices[data-difficulty="advanced"] .choice[data-feedback="correct"] { background: #f1f1f1; }
+.choices[data-difficulty="advanced"] .choice[data-feedback="wrong"] { border-style: dashed; background: #fff; }
 .choices[data-difficulty="advanced"] .choice:focus-visible { outline-color: #444; }
 @media (max-width: 700px) {
   .choices[data-difficulty="advanced"] .choice { grid-template-columns: 1fr; }
   .choices[data-difficulty="advanced"] .choice strong { grid-column: 1; }
+  .choice[data-feedback]::after { width: 16px; height: 16px; inset-inline-end: 5px; font-size: 12px; }
 }
