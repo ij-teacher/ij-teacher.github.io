@@ -103,9 +103,10 @@ function showChoices(options) {
 }
 
 function showPrompt({text, ink}) {
-  word.textContent = colors[text].label;
+  const displayWord = colors[text].label.replace(/色$/u, "");
+  word.textContent = displayWord;
   word.style.color = colors[ink].ink;
-  word.setAttribute("aria-label", `文字：${colors[text].label}。字體顏色：${colors[ink].label}。`);
+  word.setAttribute("aria-label", `文字：${displayWord}。字體顏色：${colors[ink].label}。`);
 }
 
 function updateStats() {
@@ -133,7 +134,7 @@ function ready() {
   stage.dataset.state = "ready";
   get("stage-label").textContent = "範例";
   get("round-label").textContent = "";
-  feedback.textContent = "「紅色」是用藍色顯示的，所以選藍色。";
+  feedback.textContent = "「紅」是用藍色顯示的，所以選藍色。";
   get("result").hidden = true;
   word.hidden = false;
   showPrompt({text: 0, ink: 1});
