@@ -8,13 +8,15 @@
   --purple: #5d3ec3;
   --lime: #daf274;
   --stage: #251b3c;
+  --footer-height: calc(58px + env(safe-area-inset-bottom));
   color: var(--ink);
   background: var(--paper);
+  scroll-padding-bottom: var(--footer-height);
   line-height: 1.55;
 }
 * { box-sizing: border-box; }
 body {
-  margin: 0; min-height: 100vh;
+  margin: 0; min-height: 100vh; padding-bottom: var(--footer-height);
   background: radial-gradient(ellipse at 75% 0, #eee5fb 0, transparent 49%),
     linear-gradient(180deg, #fffbf5 0, var(--paper) 74%);
 }
@@ -91,6 +93,20 @@ h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.35rem); line-height: 1.11; lette
 .choice kbd { grid-column: 3; grid-row: 1; justify-self: end; }
 kbd { font: 700 .72rem ui-monospace, monospace; border: 1px solid #d4cbe0; border-radius: 4px; background: #f4eff9; color: #514163; padding: .12em .36em; }
 .board { background: #fffdfa; border: 1px solid var(--line); border-radius: 17px; overflow: hidden; box-shadow: 0 4px 0 #e8e0e8, 0 8px 19px #2d1d4110; }
+.game-footer {
+  position: fixed; inset: auto 0 0; z-index: 2;
+  display: grid; place-items: center; height: var(--footer-height);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line); background: #fbf8f4;
+}
+#end {
+  min-width: 116px; min-height: 44px; padding: 4px 16px;
+  border: 1px solid #c5b3e8; border-radius: 9px; background: #fff;
+  color: #4b2a9d; font-weight: 750;
+}
+#end:not(:disabled):hover { background: #f2ecf8; }
+#end:disabled { color: var(--muted); background: #f4eff6; }
+
 .board-top, .board-tip { padding: 14px; }
 .board h2 { margin: 0 0 8px; font-size: 1rem; }
 .modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #e2d9eb; border-radius: 11px; padding: 4px; background: #f2ecf8; }

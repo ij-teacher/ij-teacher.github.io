@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f6f3ee">
   <meta name="description" content="看字的顏色，選出對應的答案。華語顏色反應遊戲。">
   <title>這是什麼顏色</title>
-  <link rel="stylesheet" href="style.css?v=extra-large-prompt">
-  <script src="game.js?v=short-prompts" defer></script>
+  <link rel="stylesheet" href="style.css?v=end-button">
+  <script src="game.js?v=end-button" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -31,7 +31,7 @@
           </div>
           <div class="stage-center">
             <p class="word" id="word" role="img">紅</p>
-            <div id="result" hidden>
+            <div id="result" tabindex="-1" aria-labelledby="result-title" hidden>
               <h2 id="result-title">挑戰結束</h2>
               <p id="result-score"></p>
             </div>
@@ -71,5 +71,8 @@
       </aside>
     </div>
   </main>
+  <footer class="game-footer">
+    <button id="end" type="button" disabled>結束</button>
+  </footer>
 </body>
 </html>

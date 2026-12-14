@@ -21,6 +21,8 @@ const stage = get("stage");
 const word = get("word");
 const feedback = get("feedback");
 const startButton = get("start");
+const endButton = get("end");
+const result = get("result");
 const startLabel = get("start-label");
 const difficultyButtons = [...document.querySelectorAll("button[data-difficulty]")];
 const choices = get("choices");
@@ -135,12 +137,13 @@ function ready() {
   get("stage-label").textContent = "範例";
   get("round-label").textContent = "";
   feedback.textContent = "「紅」是用藍色顯示的，所以選藍色。";
-  get("result").hidden = true;
+  result.hidden = true;
   word.hidden = false;
   showPrompt({text: 0, ink: 1});
   showChoices(colors.slice(0, levels[difficulty].count).map((_, index) => index));
   setChoices(false);
   startButton.disabled = false;
+  endButton.disabled = true;
   startLabel.textContent = "30秒挑戰";
   updateTime(roundLength);
   updateStats();
@@ -173,11 +176,12 @@ function start() {
   score = correctCount = attempts = streak = 0;
   deck = [];
   prompt = null;
-  get("result").hidden = true;
+  result.hidden = true;
   word.hidden = false;
   get("stage-label").textContent = "挑戰中";
   startLabel.textContent = "挑戰進行中";
   startButton.disabled = true;
+  endButton.disabled = false;
   difficultyButtons.forEach(button => { button.disabled = true; });
   updateStats();
   updateTime(roundLength);
@@ -241,13 +245,14 @@ function finish() {
   get("stage-label").textContent = "成績";
   get("round-label").textContent = "";
   word.hidden = true;
-  get("result").hidden = false;
+  result.hidden = false;
   get("result-title").textContent = "挑戰結束";
   get("result-score").textContent = `${score} 分`;
   feedback.textContent = `答對 ${correctCount} 題，共作答 ${attempts} 題。`;
   setChoices(false);
   difficultyButtons.forEach(button => { button.disabled = false; });
   startButton.disabled = false;
+  endButton.disabled = true;
   startLabel.textContent = "30秒挑戰";
 }
 
@@ -262,6 +267,11 @@ for (const button of difficultyButtons) {
   });
 }
 startButton.addEventListener("click", start);
+endButton.addEventListener("click", () => {
+  finish();
+  result.scrollIntoView({block: "nearest"});
+  result.focus({preventScroll: true});
+});
 document.addEventListener("keydown", event => {
   if (phase !== "question" || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
   const index = Number(event.key) - 1;
