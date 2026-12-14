@@ -28,7 +28,6 @@ button:disabled { cursor: default; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-bottom: 23px; }
 .home-qr { display: block; width: clamp(108px, 13vw, 136px); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 12px #38244b14; }
 .home-qr img { display: block; width: 100%; height: auto; border-radius: inherit; }
-.eyebrow { margin: 0 0 4px; color: var(--purple); font-size: .81rem; font-weight: 800; letter-spacing: .18em; }
 h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 4.35rem); line-height: 1.11; letter-spacing: -.055em; font-weight: 900; }
 .rule { margin: .62rem 0 0; font-weight: 750; }
 .layout { display: grid; grid-template-columns: minmax(0, 2.25fr) minmax(245px, 1fr); gap: 16px; align-items: start; }
