@@ -78,10 +78,26 @@ function shuffle(items) {
   return items;
 }
 
-function makeDeck() {
-  return shuffle(colors.flatMap((_, text) =>
-    colors.flatMap((_, ink) => text === ink ? [] : [{text, ink}])
-  ));
+function makeDeck(previous = null) {
+  const order = shuffle(colors.map((_, index) => index));
+  const offsets = shuffle(order.map((_, index) => index).slice(1));
+  const questions = [];
+  let last = previous;
+
+  // Each offset uses every ink and word once. All nonzero offsets cover every mismatch.
+  for (const offset of offsets) {
+    const group = shuffle(order.map((ink, index) => ({
+      ink,
+      text: order[(index + offset) % order.length]
+    })));
+    if (last) {
+      const first = group.findIndex(question => question.ink !== last.ink && question.text !== last.text);
+      [group[0], group[first]] = [group[first], group[0]];
+    }
+    questions.push(...group);
+    last = group.at(-1);
+  }
+  return questions;
 }
 
 function optionsFor({text, ink}) {
@@ -154,14 +170,8 @@ function nextQuestion() {
     finish();
     return;
   }
-  if (!deck.length) {
-    deck = makeDeck();
-    const next = deck.at(-1);
-    if (next.text === prompt?.text && next.ink === prompt?.ink) {
-      [deck[0], deck[deck.length - 1]] = [next, deck[0]];
-    }
-  }
-  prompt = deck.pop();
+  if (!deck.length) deck = makeDeck(prompt);
+  prompt = deck.shift();
   showPrompt(prompt);
   showChoices(optionsFor(prompt));
   stage.dataset.state = "playing";
