@@ -165,7 +165,7 @@ function shuffle(xs){
 }
 function start(review){
  let seen=Array(8).fill(0)
- deck=review||shuffle([...cities]).map(a=>{
+ deck=review||shuffle([...cities]).slice(0,10).map(a=>{
  let p=shuffle(pairs(a,+el('level').value)).sort((u,v)=>seen[u.d]-seen[v.d])[0]
  seen[p.d]++;return p})
  i=score=0;miss=[];show()
