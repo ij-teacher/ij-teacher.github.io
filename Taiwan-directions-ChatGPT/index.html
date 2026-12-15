@@ -80,7 +80,7 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
  #atlas{height:min(125vw,61svh,max(250px,100svh - 302px))}
  #assembly #reply{margin:2px 0}
 }
-</style>
+.controls{display:flex;gap:8px;margin-top:6px}.controls button{font-size:14px;padding:5px 10px}#stop{color:#a33819}#reset{margin-left:auto}#pad button:disabled{pointer-events:none;opacity:1}</style>
 <div class="mast">
 <button id="share" aria-label="放大遊戲 QR Code" aria-haspopup="dialog"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAAC+0lEQVR4nO2cTY6jMBBGXw1IWRppDpCjwNXmSHMDOEofoCV7GQn0zcI2odOLUat7INOUF1FQ8ZRCqZTrzzHx4TX9+DgDDjnkkEMOOeTQ94SsrLa+68AGgKlbDFK9YThEPYf2h3pJUgSNAKQWSGaQLgIaSZLeQvup59D+UKoOoI9NsY1fVwlYssDM2uPUc2g3qH24NmiAMGNg0GtpRTpKPYeeAAo3Y+qAXjMa06PNfN0nOfSMUP2+gyC7gtRihKXVRgBsK1lP/kwOfQE01QyDPjaif7nIhnSRDanFBpacahylnkN7+4iNA5iuMxBmNF1vVi/f1rqf/Jkc+jxkA2BDMqOPiwFL9QfJ7O5BbDhEPYd2hMiFhjFoW3HoI0ixkaSZLB3vNz/5Mzn0Gah8ydJcLsewvqNRsY1sNLNbxAkgimcI81q4bIrLyLYR5lq1Ur3FLeI7QyX77EdkpI5SnApLW4WNLIcVIcr2Vs+h3aHiI/oI2R8QpOwUxiydKRtGLM0N9xHfGlp3DakEDjWsKNFmBMgCjyPOAG3jiLtZ5BWKYJNmuEWcCSo9jHCzmm4ulvvifWxkw71G8f88k0MfX+VnDzmRyE4h7xU14agG4nHEGaCcaxjhtdVkQP+7xfpxbkVq5ypdWhFeTXur59DuUI0j7lNSQW+aGLUokaNN9xEngXI1ajKzTc6Z082XltwKte4w9Rw6JtfYRBSbokSo9QivYp8D2vQ1SngZKUMS1Dy0FiW803UGqFpEhG0Nak0uRuBemfC+xlkgs6uUB+o2QxLhZjbQKA9JFL9xhHoOHbFrlFXmbbOsFLXLS/Rd4wzQmn0CJXBotO2Bx0bFPXhkeQqo9j5zMLFWJbmPT5XowTtdJ4G23fA1w1CZjplhTTg8sjwJ9Hg+R7AY/dgI0s+SfeZRGjyyPCU02UVMZpadwtQt64HQZ1DPoX8NvT/TxWIidRghQp6q8/Map4MeTmRMXaMyLpHWk1z4eY0zQKa/3/O4/J/JHHLIIYcccsghgD8MxHzXkvcOSgAAAABJRU5ErkJggg==">點圖放大</button>
 <div><header><h1>🧭 台灣方位大挑戰</h1><select aria-label="難度（切換會重新開始）" id="level"><option value="2">初級・四方位</option><option value="1">進階・八方位</option></select></header>
@@ -116,10 +116,10 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 <g transform="translate(90 100)" text-anchor="middle" font-size="22" fill="#26585e"><path d="M0 -40L10 0L0 40L-10 0Z"/><path fill="#e6592b" d="M0 -40L10 0H-10Z"/><text y="-46">北</text><text y="61">南</text><text x="-32" y="8">西</text><text x="32" y="8">東</text></g>
 <g id="route"></g></svg>
 <div id="legend"></div></section>
-<article><aside><span id="count"></span><span id="points"></span><button id="reset">重新玩</button></aside>
+<article><aside><span id="count"></span><span id="points"></span></aside><div class="controls"><button id="pause">暫停</button><button id="stop">結束</button><button id="reset">重新玩</button></div>
 <progress id="bar"></progress>
 <h2 id="ask"></h2>
-<div id="pad"></div><div aria-live="polite" id="msg"></div><button id="go" hidden>下一題 →</button></article></main>
+<div id="pad"></div><div aria-live="polite" id="msg"></div><button id="go" hidden>再玩一輪</button></article></main>
 <main id="assembly" hidden>
 <section id="board"><svg id="atlas" viewBox="30 0 530 565" aria-label="台灣縣市拼圖"></svg><button id="layout">顯示編號</button></section>
 <article><aside><b id="total"></b><button id="hint">提示</button><button id="again">重新拼</button></aside>
@@ -163,7 +163,41 @@ function shuffle(xs){
  for(let j=xs.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[xs[j],xs[k]]=[xs[k],xs[j]]}
  return xs
 }
+let timer,paused=false,finished=false
+function scheduleNext(){
+ clearTimeout(timer)
+ if(locked&&!paused&&!finished&&!el('quiz').hidden){
+  timer=setTimeout(()=>{i++;show()},2000)
+ }
+}
+function finishRound(){
+ clearTimeout(timer)
+ finished=true
+ const answered=score+miss.length
+ el('pause').disabled=el('stop').disabled=true
+ el('count').textContent='已結束 · 已答 '+answered+' / '+deck.length+' 題'
+ el('points').textContent='答對 '+score+' 題'
+ if(!locked){
+  el('ask').textContent='本局結束'
+  el('pad').replaceChildren()
+  el('msg').textContent=answered?'答對 '+score+' 題，答錯 '+miss.length+' 題。':'尚未作答。'
+ }
+ el('go').hidden=false
+ el('go').textContent=miss.length?'重練錯題（'+miss.length+' 題）':'再玩一輪'
+ el('go').onclick=()=>start(miss.length?shuffle(miss):null)
+}
+el('stop').onclick=finishRound
+el('pause').onclick=()=>{
+ paused=!paused
+ el('pause').textContent=paused?'繼續':'暫停'
+ el('pad').querySelectorAll('button').forEach(btn=>btn.disabled=paused||locked)
+ scheduleNext()
+}
 function start(review){
+ clearTimeout(timer)
+ paused=finished=false
+ el('pause').disabled=el('stop').disabled=false
+ el('pause').textContent='暫停'
  let seen=Array(8).fill(0)
  deck=review||shuffle([...cities]).slice(0,10).map(a=>{
  let p=shuffle(pairs(a,+el('level').value)).sort((u,v)=>seen[u.d]-seen[v.d])[0]
@@ -195,7 +229,7 @@ function show(){
  }
 }
 function answer(d){
- if(locked)return
+ if(locked||paused||finished)return
  locked=true
  let p=deck[i],ok=p.d===d
  if(ok)score++
@@ -203,10 +237,9 @@ function answer(d){
  el('d'+p.d).className='good'
  stats(i+1)
  el('msg').textContent=(ok?'答對了！':'再說一次！')+p.a.name+'在'+p.b.name+'的'+dirs[p.d]+'邊。'
- let end=i+1===deck.length
- el('go').hidden=false
- el('go').textContent=end?(miss.length?'重練錯題（'+miss.length+' 題）':'全對！再玩一輪'):'下一題 →'
- el('go').onclick=()=>{if(end)start(miss.length?shuffle(miss):null);else{i++;show()}}
+ el('pad').querySelectorAll('button').forEach(btn=>btn.disabled=true)
+ if(i+1===deck.length)finishRound()
+ else scheduleNext()
 }
 el('level').onchange=el('reset').onclick=()=>start()
 start()
@@ -423,6 +456,7 @@ function mode(){
  const puzzle=location.hash==='#puzzle'
  el('quiz').hidden=el('level').hidden=puzzle
  el('assembly').hidden=!puzzle
+ scheduleNext()
  el('play').setAttribute('aria-current',puzzle)
  el('questions').setAttribute('aria-current',!puzzle)
  if(puzzle&&!atlas.childElementCount)resetPuzzle()
