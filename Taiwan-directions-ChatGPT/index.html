@@ -50,6 +50,27 @@ section,article{width:100%;padding:6px}
 h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 .piece{font-size:14px}#pad{margin:7px auto}
 }
+
+#atlas.large g[id^="tag"],#atlas:not(.large) .islands{display:none}
+#atlas.large path[data-place]{stroke-width:.85}
+#atlas.large path.hot,#atlas.large path.hint{stroke:#c45b19;stroke-width:2}
+#board{position:relative}
+#layout{position:absolute;bottom:10px;left:10px;font-size:13px;padding:7px}
+#ghost{transform:translate(-50%,-50%);opacity:.68;background:transparent;border:0;box-shadow:none;outline:none;color:#153e43;text-shadow:0 0 3px white}
+#ghost svg{height:64px}
+#assembly article{align-self:center}
+@media(min-width:741px){
+ #board{width:68%}#assembly article{width:32%;padding:12px}
+ #atlas{height:clamp(460px,calc(100svh - 134px),1000px)}
+ #assembly aside{gap:4px;flex-wrap:wrap}
+}
+@media(max-width:740px){
+ #atlas{height:min(125vw,61svh)}#assembly article{padding:6px}
+ #assembly aside button{padding:4px 7px}#assembly progress{margin:3px 0}
+ #assembly #reply{margin:4px 0;min-height:36px;font-size:14px}
+ #assembly small{font-size:12px}
+ body:has(#assembly:not([hidden])) #share img{width:42px}
+}
 </style>
 <div class="mast"><div><header><h1>🧭 台灣方位大挑戰</h1><select aria-label="難度（切換會重新開始）" id="level"><option value="2">初級・四方位</option><option value="1">進階・八方位</option></select></header>
 <nav><a id="questions" href="#quiz">🧭 方位問答</a><a id="play" href="#puzzle">🧩 縣市拼圖</a></nav></div>
@@ -89,10 +110,10 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 <h2 id="ask"></h2><small id="tip">從藍點看向橘點。先說完整句子，再選方向。</small>
 <div id="pad"></div><div aria-live="polite" id="msg"></div><button id="go" hidden>下一題 →</button></article></main>
 <main id="assembly" hidden>
-<section id="board"><svg id="atlas" viewBox="30 0 530 565" aria-label="台灣縣市拼圖"></svg></section>
+<section id="board"><svg id="atlas" viewBox="30 0 530 565" aria-label="台灣縣市拼圖"></svg><button id="layout">顯示編號</button></section>
 <article><aside><b id="total"></b><button id="hint">提示</button><button id="again">重新拼</button></aside>
 <progress id="filled" max="22"></progress>
-<small>拖到地圖或編號上，也可以先點拼圖，再點位置。</small>
+<small>直接把拼圖拖到縣市輪廓上，或先點拼圖，再點地圖。</small>
 <div id="reply" role="status"></div><div id="tray"></div>
 </article></main>
 <footer>以縣市政府所在地附近的標記比較大致方位。台南取永華，高雄取四維。地圖簡化自 <a href="https://github.com/g0v/twgeojson">g0v / twgeojson（CC0）</a>。</footer>
@@ -185,9 +206,30 @@ let queue,selected,drag,placed,hover
 function paint(n,cls,on){
  atlas.querySelectorAll('[data-place="'+n+'"]').forEach(node=>node.classList.toggle(cls,on))
 }
+const islands={'連江縣':[-104,143],'金門縣':[94,33],'澎湖縣':[-29,16]}
+function mapLayout(large){
+ atlas.classList.toggle('large',large)
+ atlas.setAttribute('viewBox',large?'120 143 352 414':'30 0 530 565')
+ el('layout').textContent=large?'顯示編號':'放大地圖'
+ for(const [n,[x,y]] of Object.entries(islands)){
+  el('piece'+n).setAttribute('transform',large?'translate('+x+' '+y+')':'')
+ }
+}
+el('layout').onclick=()=>mapLayout(!atlas.classList.contains('large'))
 function pointAt(x,y){
- const target=document.elementFromPoint(x,y)?.closest('[data-place]')
- return target?.dataset.place
+ const target=document.elementFromPoint(x,y)
+ if(!atlas.contains(target))return
+ const hit=target.closest('[data-place]')?.dataset.place
+ if(!selected||hit===selected||target.closest('g[id^="tag"],.islands'))return hit
+ const shape=el('piece'+selected)
+ const matrix=shape.getScreenCTM().inverse()
+ const radius=['台北市','基隆市','新竹市','嘉義市'].includes(selected)?10:4
+ for(let i=0;i<12;i++){
+  const angle=i*Math.PI/6
+  const p=new DOMPoint(x+radius*Math.cos(angle),y+radius*Math.sin(angle)).matrixTransform(matrix)
+  if(shape.isPointInFill(p))return selected
+ }
+ return hit
 }
 function selectPiece(n){
  if(selected)paint(selected,'hint',false)
@@ -227,6 +269,7 @@ function drop(n){
  tray.querySelector('[data-name="'+n+'"]').remove()
  selected=null
  placed++
+ if(placed===22)mapLayout(false)
  updateCount()
  addCard()
  const p=pairs(cities.find(c=>c.name===n),1).sort((a,b)=>a.error-b.error)[0]
@@ -263,7 +306,7 @@ tray.onpointerup=e=>{
  drop(n)
 }
 tray.onpointercancel=clearDrag
-atlas.onclick=e=>drop(e.target.closest('[data-place]')?.dataset.place)
+atlas.onclick=e=>drop(pointAt(e.clientX,e.clientY))
 atlas.onkeydown=e=>{
  if(['Enter',' '].includes(e.key)){e.preventDefault();drop(e.target.dataset.place)}
 }
@@ -283,6 +326,10 @@ function resetPuzzle(){
  const colors=shuffle([...palette])
  const shapes=document.createElementNS(atlas.namespaceURI,'g')
  shapes.setAttribute('fill-rule','evenodd')
+ atlas.insertAdjacentHTML('beforeend',`<g class="islands" fill="#25585c" text-anchor="middle" font-size="12">
+ <text x="170" y="161">離島示意圖</text>
+ ${Object.keys(islands).map((n,i)=>`<g data-place="${n}"><rect x="128" y="${168+i*78}" width="86" height="${i===2?100:72}" rx="12" stroke="#80b8bc" stroke-dasharray="4 3" fill="#f1fbfc"/></g>`).join('')}
+ </g>`)
  atlas.append(shapes)
  let tags=''
  spots.forEach(([n,x,y,u,v],idx)=>{
@@ -295,6 +342,7 @@ function resetPuzzle(){
   tags+=`<g id="tag${n}" data-place="${n}" role="button" tabindex="0" aria-label="位置 ${idx+1}"><path pointer-events="none" d="M${x} ${y}L${u} ${v}" stroke="#397982" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="3" fill="#245b61"/><rect x="${u-40}" y="${v-19}" width="80" height="38" rx="13" fill="white" stroke="#53999f"/><text x="${u}" y="${v+8}" text-anchor="middle" font-size="22" font-weight="bold" fill="#153e43">${idx+1}</text></g>`
  })
  atlas.insertAdjacentHTML('beforeend',tags)
+ mapLayout(true)
  for(let j=0;j<4;j++)addCard()
  reply.textContent='一起拼出台灣！先選一塊拼圖。'
 }
