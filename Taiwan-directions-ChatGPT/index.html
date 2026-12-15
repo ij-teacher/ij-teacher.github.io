@@ -74,8 +74,8 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 
 #tray,.piece,.piece *{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 .piece *{pointer-events:none}
-#ghost.touch{transform:translate(-50%,-100%);margin-top:-12px;opacity:.96}
-#ghost.touch svg{height:50px}
+#ghost.touch{opacity:.8;margin-top:-44px;font-size:0;padding:0}
+#ghost.touch svg{margin:0;max-height:none}
 @media(max-width:740px){
  #atlas{height:min(125vw,61svh,max(250px,100svh - 302px))}
  #assembly #reply{margin:2px 0}
@@ -124,7 +124,7 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 <section id="board"><svg id="atlas" viewBox="30 0 530 565" aria-label="台灣縣市拼圖"></svg><button id="layout">顯示編號</button></section>
 <article><aside><b id="total"></b><button id="hint">提示</button><button id="again">重新拼</button></aside>
 <progress id="filled" max="22"></progress>
-<small>直接把拼圖拖到縣市輪廓上，或先點拼圖，再點地圖。</small>
+<small>把彩色圖形對準縣市輪廓再放手，或先點拼圖，再點地圖。</small>
 <div id="reply" role="status"></div><div id="tray"></div>
 </article></main>
 <footer>以縣市政府所在地附近的標記比較大致方位。台南取永華，高雄取四維。地圖簡化自 <a href="https://github.com/g0v/twgeojson">g0v / twgeojson（CC0）</a>。</footer>
@@ -304,23 +304,54 @@ function clearDrag(){
  hover=drag=null
  el('ghost')?.remove()
 }
+// Compare the visible SVG fill with the county, independent of the touch point.
+function touchTarget(ghost){
+ const shape=ghost.querySelector('path'), target=el('piece'+selected)
+ const rect=shape.getBoundingClientRect()
+ const center=pointAt(rect.left+rect.width/2,rect.top+rect.height/2)
+ if(center===selected)return selected
+ const bounds=target.getBoundingClientRect()
+ if(rect.right<bounds.left||rect.left>bounds.right||rect.bottom<bounds.top||rect.top>bounds.bottom)return center
+ if(!drag.samples){
+  const box=shape.getBBox()
+  drag.samples=[]
+  for(let i=0;i<15;i++)for(let j=0;j<15;j++){
+   const pt=new DOMPoint(box.x+box.width*(i+.5)/15,box.y+box.height*(j+.5)/15)
+   if(shape.isPointInFill(pt))drag.samples.push(pt)
+  }
+ }
+ const transform=target.getScreenCTM().inverse().multiply(shape.getScreenCTM())
+ let hits=0
+ for(const pt of drag.samples){
+  if(target.isPointInFill(pt.matrixTransform(transform))&&++hits>=drag.samples.length*.15)return selected
+ }
+ return center
+}
 function movePiece(e){
  if(!el('ghost')){
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return
   const ghost=tray.querySelector('[aria-pressed=true]').cloneNode(true)
   ghost.id='ghost'
-  if(drag.touch!==undefined)ghost.classList.add('touch')
+  if(drag.touch!==undefined){
+   ghost.classList.add('touch')
+   const svg=ghost.querySelector('svg')
+   ghost.replaceChildren(svg)
+   const rect=el('piece'+selected).getBoundingClientRect()
+   const scale=Math.max(1,28/Math.max(rect.width,rect.height))
+   ghost.style.width=svg.style.width=(rect.width*scale+4)+'px'
+   svg.style.height=(rect.height*scale+4)+'px'
+  }
   ghost.tabIndex=-1
   ghost.setAttribute('aria-hidden','true')
   document.body.append(ghost)
  }
  Object.assign(el('ghost').style,{left:e.clientX+'px',top:e.clientY+'px'})
  if(hover)paint(hover,'hot',false)
- hover=pointAt(e.clientX,e.clientY)
+ hover=drag.touch!==undefined?touchTarget(el('ghost')):pointAt(e.clientX,e.clientY)
  if(hover)paint(hover,'hot',true)
 }
 function finishPiece(e){
- const n=pointAt(e.clientX,e.clientY)
+ const n=drag.touch!==undefined?hover:pointAt(e.clientX,e.clientY)
  clearDrag()
  drop(n)
 }
