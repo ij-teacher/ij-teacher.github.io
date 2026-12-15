@@ -167,7 +167,7 @@ let timer,paused=false,finished=false
 function scheduleNext(){
  clearTimeout(timer)
  if(locked&&!paused&&!finished&&!el('quiz').hidden){
-  timer=setTimeout(()=>{i++;show()},2000)
+  timer=setTimeout(()=>{i++;show()},1000)
  }
 }
 function finishRound(){
