@@ -71,6 +71,15 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
  #assembly small{font-size:12px}
  body:has(#assembly:not([hidden])) #share img{width:42px}
 }
+
+#tray,.piece,.piece *{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+.piece *{pointer-events:none}
+#ghost.touch{transform:translate(-50%,-100%);margin-top:-12px;opacity:.96}
+#ghost.touch svg{height:50px}
+@media(max-width:740px){
+ #atlas{height:min(125vw,61svh,max(250px,100svh - 302px))}
+ #assembly #reply{margin:2px 0}
+}
 </style>
 <div class="mast">
 <button id="share" aria-label="放大遊戲 QR Code" aria-haspopup="dialog"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAAC+0lEQVR4nO2cTY6jMBBGXw1IWRppDpCjwNXmSHMDOEofoCV7GQn0zcI2odOLUat7INOUF1FQ8ZRCqZTrzzHx4TX9+DgDDjnkkEMOOeTQ94SsrLa+68AGgKlbDFK9YThEPYf2h3pJUgSNAKQWSGaQLgIaSZLeQvup59D+UKoOoI9NsY1fVwlYssDM2uPUc2g3qH24NmiAMGNg0GtpRTpKPYeeAAo3Y+qAXjMa06PNfN0nOfSMUP2+gyC7gtRihKXVRgBsK1lP/kwOfQE01QyDPjaif7nIhnSRDanFBpacahylnkN7+4iNA5iuMxBmNF1vVi/f1rqf/Jkc+jxkA2BDMqOPiwFL9QfJ7O5BbDhEPYd2hMiFhjFoW3HoI0ixkaSZLB3vNz/5Mzn0Gah8ydJcLsewvqNRsY1sNLNbxAkgimcI81q4bIrLyLYR5lq1Ur3FLeI7QyX77EdkpI5SnApLW4WNLIcVIcr2Vs+h3aHiI/oI2R8QpOwUxiydKRtGLM0N9xHfGlp3DakEDjWsKNFmBMgCjyPOAG3jiLtZ5BWKYJNmuEWcCSo9jHCzmm4ulvvifWxkw71G8f88k0MfX+VnDzmRyE4h7xU14agG4nHEGaCcaxjhtdVkQP+7xfpxbkVq5ypdWhFeTXur59DuUI0j7lNSQW+aGLUokaNN9xEngXI1ajKzTc6Z082XltwKte4w9Rw6JtfYRBSbokSo9QivYp8D2vQ1SngZKUMS1Dy0FiW803UGqFpEhG0Nak0uRuBemfC+xlkgs6uUB+o2QxLhZjbQKA9JFL9xhHoOHbFrlFXmbbOsFLXLS/Rd4wzQmn0CJXBotO2Bx0bFPXhkeQqo9j5zMLFWJbmPT5XowTtdJ4G23fA1w1CZjplhTTg8sjwJ9Hg+R7AY/dgI0s+SfeZRGjyyPCU02UVMZpadwtQt64HQZ1DPoX8NvT/TxWIidRghQp6q8/Map4MeTmRMXaMyLpHWk1z4eY0zQKa/3/O4/J/JHHLIIYcccsghgD8MxHzXkvcOSgAAAABJRU5ErkJggg==">點圖放大</button>
@@ -248,11 +257,19 @@ function addCard(){
  card.setAttribute('aria-pressed','false')
  card.innerHTML=`<svg aria-hidden="true" viewBox="${box.x-2} ${box.y-2} ${box.width+4} ${box.height+4}"><path fill="${path.dataset.color}" stroke="#285955" stroke-width="1" vector-effect="non-scaling-stroke" fill-rule="evenodd" d="${path.getAttribute('d')}"/></svg>${n}`
  card.onpointerdown=e=>{
+  if(e.pointerType==='touch'&&'ontouchstart' in window)return
   if(!e.isPrimary||e.button!==0||drag)return
   selectPiece(n)
-  card.setPointerCapture(e.pointerId)
   drag={id:e.pointerId,x:e.clientX,y:e.clientY}
  }
+ card.addEventListener('touchstart',e=>{
+  if(e.cancelable)e.preventDefault()
+  if(e.touches.length!==1)return
+  clearDrag()
+  const t=e.changedTouches[0]
+  selectPiece(n)
+  drag={touch:t.identifier,x:t.clientX,y:t.clientY}
+ },{passive:false})
  card.onclick=e=>{if(!e.detail)selectPiece(n)}
  tray.append(card)
 }
@@ -287,12 +304,13 @@ function clearDrag(){
  hover=drag=null
  el('ghost')?.remove()
 }
-tray.onpointermove=e=>{
- if(drag?.id!==e.pointerId)return
+function movePiece(e){
  if(!el('ghost')){
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return
   const ghost=tray.querySelector('[aria-pressed=true]').cloneNode(true)
   ghost.id='ghost'
+  if(drag.touch!==undefined)ghost.classList.add('touch')
+  ghost.tabIndex=-1
   ghost.setAttribute('aria-hidden','true')
   document.body.append(ghost)
  }
@@ -301,13 +319,34 @@ tray.onpointermove=e=>{
  hover=pointAt(e.clientX,e.clientY)
  if(hover)paint(hover,'hot',true)
 }
-tray.onpointerup=e=>{
- if(drag?.id!==e.pointerId)return
+function finishPiece(e){
  const n=pointAt(e.clientX,e.clientY)
  clearDrag()
  drop(n)
 }
-tray.onpointercancel=clearDrag
+window.addEventListener('pointermove',e=>{
+ if(drag?.id===e.pointerId)movePiece(e)
+})
+window.addEventListener('pointerup',e=>{
+ if(drag?.id===e.pointerId)finishPiece(e)
+})
+window.addEventListener('pointercancel',e=>{
+ if(drag?.id===e.pointerId)clearDrag()
+})
+function handleTouch(e){
+ if(drag?.touch===undefined)return
+ const t=Array.from(e.changedTouches).find(t=>t.identifier===drag.touch)
+ if(!t)return
+ if(e.cancelable)e.preventDefault()
+ if(e.type==='touchmove')movePiece(t)
+ else if(e.type==='touchend')finishPiece(t)
+ else clearDrag()
+}
+for(const type of ['touchmove','touchend','touchcancel']){
+ tray.addEventListener(type,handleTouch,{passive:false})
+}
+window.addEventListener('blur',clearDrag)
+window.addEventListener('hashchange',clearDrag)
 atlas.onclick=e=>drop(pointAt(e.clientX,e.clientY))
 atlas.onkeydown=e=>{
  if(['Enter',' '].includes(e.key)){e.preventDefault();drop(e.target.dataset.place)}
