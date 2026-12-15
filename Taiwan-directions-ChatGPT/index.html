@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taiwan-directions-ChatGPT｜台灣方位大挑戰</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:2vw;background:#fcf8ed;color:#153e43;font:17px system-ui,sans-serif}header,main,aside{display:flex;align-items:center;justify-content:space-between;gap:14px}h1{font-size:clamp(21px,3vw,34px);margin:6px 0 18px}button,select{font:inherit;color:inherit;background:white;border:1px solid #bacec8;border-radius:13px;padding:9px;cursor:pointer}button:hover{background:#fff3bf}button:active{transform:translateY(2px)}main{align-items:stretch}section,article{border-radius:26px;padding:22px;width:50%}section{background:radial-gradient(#aed9dd 1px,transparent 1px) 0 0/18px 18px,#d9eff1;text-align:center;display:grid;align-content:center}article{background:white;box-shadow:0 5px 25px #284e4110}svg{width:100%;max-height:55vh}small{font-size:14px}progress{width:100%;accent-color:#137f70;margin:12px 0}h2{font-size:clamp(21px,2.4vw,28px);margin:8px 0}b{color:#b33d18}strong{color:#1454ab}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:18px auto;text-align:center;align-items:center}#pad button{font-weight:bold;font-size:21px;background:#f2f8f5;box-shadow:0 3px #c8dfd8}#pad button:hover,#pad button.good,#go{background:#11695e;color:white}#pad button.bad{background:#ffdfcb}em{display:block;font:14px system-ui}#go{width:100%;font-weight:bold;padding:13px}#msg{min-height:54px;font-weight:bold}footer{text-align:center;margin:16px;font-size:14px}a{color:inherit}
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:2vw;background:#fcf8ed;color:#153e43;font:17px system-ui,sans-serif}header,main,aside{display:flex;align-items:center;justify-content:space-between;gap:14px}h1{font-size:clamp(21px,3vw,34px);margin:6px 0 18px}button,select{font:inherit;color:inherit;background:white;border:1px solid #bacec8;border-radius:13px;padding:9px;cursor:pointer}button:hover{background:#fff3bf}button:active{transform:translateY(2px)}main{align-items:stretch}section,article{border-radius:26px;padding:22px;width:50%}section{background:radial-gradient(#aed9dd 1px,transparent 1px) 0 0/18px 18px,#d9eff1;text-align:center;display:grid;align-content:center}article{background:white;box-shadow:0 5px 25px #284e4110}svg{width:100%;max-height:55vh}small{font-size:14px}progress{width:100%;accent-color:#137f70;margin:12px 0}h2{font-size:clamp(21px,2.4vw,28px);margin:8px 0}b{color:#b33d18}strong{color:#1454ab}#pad{display:grid;justify-content:center;justify-items:center;grid-template-columns:repeat(3,max-content);gap:7px;margin:18px auto;text-align:center;align-items:center}#pad button{font-weight:bold;font-size:21px;background:#f2f8f5;box-shadow:0 3px #c8dfd8}#pad button:hover,#pad button.good,#go{background:#11695e;color:white}#pad button.bad{background:#ffdfcb}#go{width:100%;font-weight:bold;padding:13px}#msg{min-height:54px;font-weight:bold}footer{text-align:center;margin:16px;font-size:14px}a{color:inherit}
 @media(max-width:740px){main{display:block}section,article{width:100%;padding:12px}svg{height:32vh}header{gap:3px}select{font-size:14px}#pad{margin:10px auto}#pad button{padding:5px}progress{margin:4px 0}h1{margin:8px 0}}
 nav{display:flex;gap:6px;margin-bottom:12px}nav a{padding:9px 16px;text-decoration:none;border-radius:22px;color:inherit;font-weight:bold;background:#fff}nav a[aria-current=true]{background:#12685d;color:white}
 [hidden]{display:none!important}
@@ -36,8 +36,8 @@ dialog img{display:block;width:min(76vw,68vh,660px);image-rendering:pixelated}
 section{width:61%;padding:6px}article{width:39%;padding:18px}
 #quiz section svg,#atlas{height:clamp(480px,calc(100svh - 170px),800px);max-height:none}
 #atlas{height:clamp(480px,calc(100svh - 145px),800px)}
-h2{font-size:20px}#pad button,.piece{font-size:17px}em,small,footer{font-size:13px}
-#pad button{padding:9px 3px}
+h2{font-size:20px}#pad button,.piece{font-size:17px}small,footer{font-size:13px}
+#pad button{padding:5px 7px;white-space:nowrap;border-radius:6px}
 @media(max-width:740px){
 body{padding:6px;font-size:14px}.mast{gap:5px;margin-bottom:6px}
 h1{font-size:clamp(14px,4.3vw,20px);margin:0}
@@ -125,7 +125,7 @@ function pairs(a,step){
  return {a,b,d:(d+8)%8,error:Math.abs(t-d),dist:Math.hypot(x,y)}
  }).filter(p=>p.dist>44&&p.error<.36)
 }
-const el=id=>document.getElementById(id),dirs='北 東北 東 東南 南 西南 西 西北'.split(' '),pin='běi dōngběi dōng dōngnán nán xīnán xī xīběi'.split(' ')
+const el=id=>document.getElementById(id),dirs='北 東北 東 東南 南 西南 西 西北'.split(' ')
 let deck,i,score,miss,locked
 function shuffle(xs){
  for(let j=xs.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[xs[j],xs[k]]=[xs[k],xs[j]]}
@@ -157,7 +157,7 @@ function show(){
  for(let d of [7,0,1,6,-1,2,5,4,3]){
  let active=d>=0&&d%el('level').value===0
  let btn=document.createElement(active?'button':'span')
- if(active){btn.id='d'+d;btn.innerHTML=dirs[d]+'邊<em>'+pin[d]+'biān</em>';btn.onclick=()=>answer(d)}
+ if(active){btn.id='d'+d;btn.textContent=dirs[d]+'邊';btn.onclick=()=>answer(d)}
  if(d===-1)btn.textContent='🧭'
  el('pad').append(btn)
  }
