@@ -6,17 +6,25 @@
   <meta name="description" content="Business Plus Unit 7 classroom activities. Listen to Track 38, compare companies, and prepare a short company presentation.">
   <title>Tell me about your company · Business Plus Unit 7</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="lesson.js?v=bank7" defer></script>
+  <script src="lesson.js?v=bank9" defer></script>
   <style>
     .outline a { display:block; }
-    .word-bank { position:sticky; top:0; z-index:5; background:white; padding:.55rem 0; border-bottom:1px solid var(--line); }
+    .word-bank { margin:0; background:white; padding:.55rem 0; border-bottom:1px solid var(--line); }
     .word-bank li { padding:0; border:0; }
-    .word-bank button, .word-ghost { background:var(--pale); color:var(--ink); border:1px solid var(--line); border-radius:.4rem; padding:.35rem .55rem; min-height:34px; cursor:grab; touch-action:none; user-select:none; -webkit-touch-callout:none; }
+    .word-bank button, .word-ghost { background:var(--pale); color:var(--ink); border:1px solid var(--line); border-radius:.4rem; padding:.35rem .55rem; font-size:21px; font-weight:600; line-height:1.25; min-height:44px; cursor:grab; touch-action:none; user-select:none; -webkit-touch-callout:none; }
     .word-bank [aria-pressed=true], .word-ghost { background:var(--green); color:white; }
     .word-ghost { position:fixed; z-index:20; pointer-events:none; transform:translate(-50%,-120%); white-space:nowrap; }
     #keywords input { scroll-margin-top:var(--bank-height,190px); width:min(100%,12rem); }
     #keywords input.drop-target { outline:3px solid var(--green); background:var(--pale); }
-    @media(max-width:540px){.word-bank{gap:4px}.word-bank button{font-size:13px;padding:4px 6px;min-height:32px}}
+    #bank-slot { margin:12px 0; }
+    .word-bank.pinned { position:fixed; z-index:10; top:0; box-shadow:0 5px 8px -6px #16493266; }
+    #keywords { scroll-margin-top:var(--bank-height,200px); }
+    @media(max-width:600px){
+      #bank-slot { margin-inline:-10px }
+      .word-bank { gap:5px; padding:6px 0; justify-content:center }
+      .word-bank button,.word-ghost { font-size:clamp(16px,4.6vw,19px);padding:4px 6px;min-height:37px }
+    }
+    @media(max-height:500px){.word-bank button{font-size:16px;min-height:32px;padding:3px 5px}.word-bank{gap:4px;padding:4px 0}}
   </style>
 </head>
 <body>
@@ -172,9 +180,9 @@
             <div class="card" id="vocabulary">
               <h3>C. Key words</h3>
               <p>Drag a word into a blank, or tap a word and then a blank.</p>
-              <ul class="word-bank" aria-label="Word bank">
+              <div id="bank-slot"><ul class="word-bank" aria-label="Word bank">
                 <li>experience</li><li>employees</li><li>fashion designer</li><li>headquarters</li><li>specializes</li><li>success</li><li>revenue</li><li>studied</li><li>win</li>
-              </ul>
+              </ul></div>
               <form id="keywords"><ol class="exercise-list blanks"></ol><div class="controls"></div></form>
             </div>
           </section>
