@@ -151,7 +151,7 @@ const nationalities = [
   "Swedish — Sweden", "Spanish — Spain"
 ];
 const matches = [["Honda", 5], ["L’Oréal", 7], ["Samsung", 4], ["BMW", 1], ["Ikea", 8],
-  ["Zara", 9], ["Red Bull", 2], ["Shell", 3], ["Tesco", 6], ["The Tata Group", 0]];
+  ["Zara", 9], ["Red Bull", 2], ["Philips", 3], ["Tesco", 6], ["The Tata Group", 0]];
 for (const [index, [name, correct]] of matches.entries()) {
   const item = element("li");
   const label = element("label", name);
