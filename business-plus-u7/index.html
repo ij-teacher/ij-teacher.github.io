@@ -6,7 +6,17 @@
   <meta name="description" content="Business Plus Unit 7 classroom activities. Listen to Track 38, compare companies, and prepare a short company presentation.">
   <title>Tell me about your company · Business Plus Unit 7</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="lesson.js?v=key7b" defer></script>
+  <script src="lesson.js?v=bank7" defer></script>
+  <style>
+    .word-bank { position:sticky; top:0; z-index:5; background:white; padding:.55rem 0; border-bottom:1px solid var(--line); }
+    .word-bank li { padding:0; border:0; }
+    .word-bank button, .word-ghost { background:var(--pale); color:var(--ink); border:1px solid var(--line); border-radius:.4rem; padding:.35rem .55rem; min-height:34px; cursor:grab; touch-action:none; user-select:none; -webkit-touch-callout:none; }
+    .word-bank [aria-pressed=true], .word-ghost { background:var(--green); color:white; }
+    .word-ghost { position:fixed; z-index:20; pointer-events:none; transform:translate(-50%,-120%); white-space:nowrap; }
+    #keywords input { scroll-margin-top:var(--bank-height,190px); width:min(100%,12rem); }
+    #keywords input.drop-target { outline:3px solid var(--green); background:var(--pale); }
+    @media(max-width:540px){.word-bank{gap:4px}.word-bank button{font-size:13px;padding:4px 6px;min-height:32px}}
+  </style>
 </head>
 <body>
   <a class="skip" href="#lesson">Skip to the lesson</a>
@@ -41,7 +51,7 @@
           <a href="#profiles"><span>58</span>Company profiles (Track 38)</a>
           <a href="#speaking"><span>58</span>Comprehension &amp; speaking (Track 38)</a>
           <a href="#nationalities"><span>59</span>Countries &amp; nationalities</a>
-          <a href="#vocabulary"><span>60</span>Make and do</a>
+          <a href="#vocabulary"><span>60</span>Key words</a>
         </nav>
         <div class="lesson-content">
           <section id="story" class="lesson-section">
@@ -161,22 +171,13 @@
             </div>
           </section>
           <section id="vocabulary" class="lesson-section">
-            <p class="eyebrow">Vocabulary focus 2</p>
             <div class="card">
               <h3>C. Key words</h3>
-              <p>Use the word bank to complete the sentences.</p>
+              <p>Drag a word into a blank, or tap a word and then a blank.</p>
               <ul class="word-bank" aria-label="Word bank">
                 <li>experience</li><li>employees</li><li>fashion designer</li><li>headquarters</li><li>specializes</li><li>success</li><li>revenue</li><li>studied</li><li>win</li>
               </ul>
               <form id="keywords"><ol class="exercise-list blanks"></ol><div class="controls"></div></form>
-            </div>
-            <div class="card">
-              <h3>Ask and answer with <em>make</em> and <em>do</em></h3>
-              <p>Take turns asking a partner.</p>
-              <div class="speaking-model">
-                <p><strong>Make:</strong> What products does the company make?</p>
-                <p><strong>Do:</strong> Where does the company do business?</p>
-              </div>
             </div>
           </section>
         </div>
