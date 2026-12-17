@@ -447,6 +447,24 @@ function enableWordBank() {
       fill(event.target);
     }
   });
-  new ResizeObserver(() => exercise.style.setProperty("--bank-height", bank.offsetHeight+10+"px")).observe(bank);
+  // Reserve the bank's space so pinning it never moves the sentences.
+  const slot = bank.parentElement;
+  function pinBank() {
+    const rect = slot.getBoundingClientRect();
+    const pinned = rect.top <= 0 && exercise.getBoundingClientRect().bottom > 0;
+    bank.style.width = rect.width + "px";
+    bank.style.left = rect.left + "px";
+    bank.classList.toggle("pinned", pinned);
+    const height = bank.offsetHeight;
+    slot.style.height = height + "px";
+    exercise.style.setProperty("--bank-height", height + 12 + "px");
+  }
+  const observer = new ResizeObserver(pinBank);
+  observer.observe(slot);
+  observer.observe(bank);
+  window.addEventListener("scroll", pinBank, { passive: true });
+  window.addEventListener("resize", pinBank);
+  window.addEventListener("pageshow", pinBank);
+  pinBank();
 }
 enableWordBank();
