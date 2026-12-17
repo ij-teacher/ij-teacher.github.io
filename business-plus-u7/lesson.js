@@ -242,3 +242,74 @@ function updateOutline() {
 }
 window.addEventListener("scroll", updateOutline, { passive: true });
 updateOutline();
+
+// Keep this separate from the self-grading forms above.
+function addTrack37Key() {
+  const card = element("div");
+  card.className = "card";
+  card.id = "track-37-key";
+  card.innerHTML = `
+    <h3>Track 37 · Answer key for A and B</h3>
+    <form autocomplete="off">
+      <div class="controls">
+        <label for="track37-code">Teacher code</label>
+        <input id="track37-code" type="password" size="10" required autocomplete="off"
+          autocapitalize="none" style="padding:.55rem;border:1px solid #9caf9f;border-radius:.5rem">
+        <button class="button check" type="submit">Show answers</button>
+      </div>
+      <output class="feedback" role="status"></output>
+    </form>
+    <div hidden>
+      <div class="controls"><button class="button secondary" type="button">Hide answers</button></div>
+      <div aria-live="polite"></div>
+    </div>`;
+  document.querySelector("#track-37-transcript").closest(".card").before(card);
+  const form = card.querySelector("form");
+  const input = form.querySelector("input");
+  const status = form.querySelector("output");
+  const panel = form.nextElementSibling;
+  const content = panel.lastElementChild;
+  const hide = panel.querySelector("button");
+  function lock() {
+    panel.hidden = true;
+    content.replaceChildren();
+    form.hidden = false;
+    input.value = "";
+    status.textContent = "";
+  }
+  hide.onclick = () => { lock(); input.focus(); };
+  window.addEventListener("pagehide", lock);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (!window.crypto?.subtle) {
+      status.textContent = "Open this lesson over HTTPS to use the answer key.";
+      return;
+    }
+    const submit = form.querySelector("button");
+    submit.disabled = true;
+    const bytes = Uint8Array.from(atob("LBtQ+ScDcqS+O+LQUJy4hmRLsKKRIM/1yNfToExyoIvu3Z6Zp2iT4Bza0ar94ON8DrH7CDw6sPVRjfQaCLm5C6o5vnASHWUnQnbztl19zqG3Sx2yjUHw+gGwlkFSb9fb9j9xvbW6tMF6T5klu2WAFPQG5EKTrCeUJGDJ4gtOQltB208wf3NeiqZWwzl5uUsWfoZBYZ4gNVF/WYm1rTsv7ktOTEL1/pMDte0tSv4VYwilMSuuONU08jg2ynqvOs/7q+9uDe7P+W5k84PQHmjGRFqkGyBormad3uujL9H6eSyuYHYA/IJ7Y1Fb0X/Q/CvhlMsCeIWPAbWBUJqOyinr+Lc18T+SD2l1zemrLWuMaEc4aaxZ6ChCEff90c1dIwesEj/TeXPUfvo2eoMrrGIB8KOhxcKt2LIkYctbO3N7VgQblkgfECwNcdyNwkk5"), c => c.charCodeAt(0));
+    const code = new TextEncoder().encode(input.value);
+    input.value = "";
+    try {
+      const material = await crypto.subtle.importKey("raw", code, "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey({
+        name: "PBKDF2", salt: bytes.slice(0, 16), iterations: 200000, hash: "SHA-256"
+      }, material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(16, 28) }, key, bytes.slice(28));
+      const [citiesHeard, ...responses] = JSON.parse(new TextDecoder().decode(data));
+      const list = element("ol");
+      responses.forEach(response => list.append(element("li", response)));
+      content.append(element("h4", "A. Cities heard"), element("p", citiesHeard),
+        element("h4", "B. True or false?"), list);
+      form.hidden = true;
+      panel.hidden = false;
+      hide.focus();
+    } catch {
+      status.textContent = "Incorrect code. Please try again.";
+      input.focus();
+    } finally {
+      submit.disabled = false;
+    }
+  };
+}
+addTrack37Key();
