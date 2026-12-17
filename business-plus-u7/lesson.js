@@ -115,7 +115,7 @@ const countries = [
   ["Noon went on vacation to ___ last year, but she doesn’t speak any German.", ["Germany"]],
   ["Hiroshi comes from ___, and he teaches Japanese.", ["Japan"]],
   ["Tony’s wife is from Spain, and they speak ___ together.", ["Spanish"]],
-  ["Mike visited some clients in ___, but he couldn’t speak to them in Dutch.", ["the Netherlands", "Netherlands"]],
+  ["Mike visited some clients in ___, but he couldn’t speak to them in Italian.", ["Italy"]],
   ["Liu worked in Britain for six months, and there she learned ___.", ["English"]]
 ];
 const keywords = [
