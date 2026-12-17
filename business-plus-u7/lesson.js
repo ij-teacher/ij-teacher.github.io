@@ -109,7 +109,7 @@ const comprehension = [
   ["By 1967, Asian Paints was India’s ___ paint company.", ["leading"]]
 ];
 const countries = [
-  ["John lived in Korea for ten years, so he speaks perfect Korean."],
+  ["John lived in Korea for ten years, so he speaks perfect ___.", ["Korean"]],
   ["Lee-kyung worked in ___ for a long time, so his French is really good.", ["France"]],
   ["Cintya lived in Sweden for a few months, so she speaks a bit of ___.", ["Swedish"]],
   ["Noon went on vacation to ___ last year, but she doesn’t speak any German.", ["Germany"]],
