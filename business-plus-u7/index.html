@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="lesson.js?v=bank7" defer></script>
   <style>
+    .outline a { display:block; }
     .word-bank { position:sticky; top:0; z-index:5; background:white; padding:.55rem 0; border-bottom:1px solid var(--line); }
     .word-bank li { padding:0; border:0; }
     .word-bank button, .word-ghost { background:var(--pale); color:var(--ink); border:1px solid var(--line); border-radius:.4rem; padding:.35rem .55rem; min-height:34px; cursor:grab; touch-action:none; user-select:none; -webkit-touch-callout:none; }
@@ -30,7 +31,7 @@
     <div class="shell">
       <section class="hero" aria-labelledby="site-title">
         <div class="hero-copy">
-          <p class="eyebrow">Unit 7 · Pages 55–60</p>
+          <p class="eyebrow">Unit 7 · Pages 55–59</p>
           <h1 id="site-title">Tell me about<br>your company.</h1>
           <p>Listen to company profiles, compare the facts, and introduce a company of your own.</p>
           <div class="hero-actions">
@@ -47,11 +48,10 @@
       <div class="lesson-layout">
         <nav class="outline" aria-label="Lesson sections">
           <p class="outline-title">Lesson sections</p>
-          <a href="#story"><span>55</span>The story of a company (Track 37)</a>
-          <a href="#profiles"><span>58</span>Company profiles (Track 38)</a>
-          <a href="#speaking"><span>58</span>Comprehension &amp; speaking (Track 38)</a>
-          <a href="#nationalities"><span>59</span>Countries &amp; nationalities</a>
-          <a href="#vocabulary"><span>60</span>Key words</a>
+          <a href="#story">The story of a company (Track 37)</a>
+          <a href="#profiles">Company profiles (Track 38)</a>
+          <a href="#speaking">Comprehension &amp; speaking (Track 38)</a>
+          <a href="#nationalities">Countries &amp; nationalities</a>
         </nav>
         <div class="lesson-content">
           <section id="story" class="lesson-section">
@@ -169,9 +169,7 @@
               <h3>B. Complete the sentences</h3>
               <form id="countries"><ol class="exercise-list blanks"></ol><div class="controls"></div></form>
             </div>
-          </section>
-          <section id="vocabulary" class="lesson-section">
-            <div class="card">
+            <div class="card" id="vocabulary">
               <h3>C. Key words</h3>
               <p>Drag a word into a blank, or tap a word and then a blank.</p>
               <ul class="word-bank" aria-label="Word bank">
