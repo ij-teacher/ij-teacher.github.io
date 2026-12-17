@@ -378,3 +378,75 @@ async function unlockTeacherKey(code) {
       const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(16, 28) }, key, bytes.slice(28));
   return JSON.parse(new TextDecoder().decode(data));
 }
+
+function enableWordBank() {
+  const bank = document.querySelector(".word-bank");
+  const exercise = document.querySelector("#keywords");
+  let selected, drag, target;
+  function select(button) {
+    selected?.setAttribute("aria-pressed", "false");
+    selected = button;
+    selected?.setAttribute("aria-pressed", "true");
+  }
+  function fill(input) {
+    if (!selected || !input) return;
+    input.value = selected.textContent;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    select(null);
+  }
+  function blankAt(event) {
+    return document.elementFromPoint(event.clientX, event.clientY)?.closest("#keywords input");
+  }
+  function cancel() {
+    drag?.ghost?.remove();
+    target?.classList.remove("drop-target");
+    drag = target = null;
+  }
+  for (const item of bank.children) {
+    const button = element("button", item.textContent);
+    button.type = "button";
+    button.setAttribute("aria-pressed", "false");
+    item.replaceChildren(button);
+    button.onclick = event => {
+      if (!event.detail) select(selected === button ? null : button);
+    };
+    button.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0 || drag) return;
+      button.setPointerCapture(event.pointerId);
+      drag = { id:event.pointerId, x:event.clientX, y:event.clientY, repeat:selected === button };
+      select(button);
+    };
+    button.onpointermove = event => {
+      if (drag?.id !== event.pointerId) return;
+      if (!drag.ghost) {
+        if (Math.hypot(event.clientX-drag.x, event.clientY-drag.y) < 5) return;
+        drag.ghost = element("span", button.textContent);
+        drag.ghost.className = "word-ghost";
+        document.body.append(drag.ghost);
+      }
+      Object.assign(drag.ghost.style, {left:event.clientX+"px",top:event.clientY+"px"});
+      target?.classList.remove("drop-target");
+      target = blankAt(event);
+      target?.classList.add("drop-target");
+    };
+    button.onpointerup = event => {
+      if (drag?.id !== event.pointerId) return;
+      if (drag.ghost) fill(blankAt(event));
+      else if (drag.repeat) select(null);
+      cancel();
+    };
+    button.onlostpointercapture = button.onpointercancel = cancel;
+  }
+  exercise.addEventListener("click", event => {
+    if (event.target.matches("input")) fill(event.target);
+    else if (event.target.closest("button")) select(null);
+  });
+  exercise.addEventListener("keydown", event => {
+    if (selected && event.key === "Enter" && event.target.matches("input")) {
+      event.preventDefault();
+      fill(event.target);
+    }
+  });
+  new ResizeObserver(() => exercise.style.setProperty("--bank-height", bank.offsetHeight+10+"px")).observe(bank);
+}
+enableWordBank();
