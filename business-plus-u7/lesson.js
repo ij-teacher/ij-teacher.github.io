@@ -209,14 +209,75 @@ for (const form of document.querySelectorAll("form")) {
     }
     feedback.textContent = `${score} of ${fields.length} correct.`;
   });
-  show.addEventListener("click", () => {
+  if (form.id === "countries") {
+    const dialog = element("dialog");
+    dialog.className = "card";
+    dialog.style.cssText = "margin:auto;width:min(90vw,22rem);padding:1.25rem";
+    dialog.innerHTML = `<form autocomplete="off">
+      <label for="countries-code">Teacher code</label>
+      <input id="countries-code" type="password" required autocomplete="off" autocapitalize="none"
+        style="width:100%;padding:.5rem;margin:.5rem 0;border:1px solid #9caf9f;border-radius:.4rem">
+      <output role="status"></output>
+      <div class="controls"><button class="button check">Show answers</button>
+      <button class="button secondary" type="button">Cancel</button></div></form>`;
+    document.body.append(dialog);
+    const input = dialog.querySelector("input");
+    const status = dialog.querySelector("output");
+    const submit = dialog.querySelector(".check");
+    let saved;
+    function hideKey() {
+      if (!saved) return;
+      fields.forEach((field, i) => {
+        field.value = saved[i];
+        field.readOnly = false;
+        delete field.dataset.state;
+      });
+      saved = null;
+      show.textContent = "Show answers";
+      feedback.textContent = "";
+      check.disabled = false;
+    }
+    show.onclick = () => {
+      if (saved) return hideKey();
+      input.value = status.textContent = "";
+      dialog.showModal();
+    };
+    dialog.querySelector(".secondary").onclick = () => dialog.close();
+    dialog.onclose = () => { input.value = ""; };
+    dialog.querySelector("form").onsubmit = async event => {
+      event.preventDefault();
+      submit.disabled = true;
+      const code = new TextEncoder().encode(input.value);
+      input.value = "";
+      try {
+        await unlockTeacherKey(code);
+        if (!dialog.open) return;
+        dialog.close();
+        saved = fields.map(field => field.value);
+        fields.forEach(field => { field.readOnly = true; });
+        revealAnswers();
+        show.textContent = "Hide answers";
+        check.disabled = true;
+      } catch {
+        status.textContent = "Incorrect code. Please try again.";
+        input.focus();
+      } finally {
+        submit.disabled = false;
+      }
+    };
+    form.addEventListener("reset", hideKey);
+    window.addEventListener("pagehide", hideKey);
+  } else {
+    show.addEventListener("click", revealAnswers);
+  }
+  function revealAnswers() {
     for (const field of fields) {
       field.value = answerKeys.get(field).answers[0];
       field.dataset.state = "correct";
       field.removeAttribute("aria-invalid");
     }
     feedback.textContent = "Answer key shown.";
-  });
+  }
   form.addEventListener("reset", () => {
     for (const field of fields) {
       delete field.dataset.state;
@@ -287,16 +348,10 @@ function addTrack37Key() {
     }
     const submit = form.querySelector("button");
     submit.disabled = true;
-    const bytes = Uint8Array.from(atob("LBtQ+ScDcqS+O+LQUJy4hmRLsKKRIM/1yNfToExyoIvu3Z6Zp2iT4Bza0ar94ON8DrH7CDw6sPVRjfQaCLm5C6o5vnASHWUnQnbztl19zqG3Sx2yjUHw+gGwlkFSb9fb9j9xvbW6tMF6T5klu2WAFPQG5EKTrCeUJGDJ4gtOQltB208wf3NeiqZWwzl5uUsWfoZBYZ4gNVF/WYm1rTsv7ktOTEL1/pMDte0tSv4VYwilMSuuONU08jg2ynqvOs/7q+9uDe7P+W5k84PQHmjGRFqkGyBormad3uujL9H6eSyuYHYA/IJ7Y1Fb0X/Q/CvhlMsCeIWPAbWBUJqOyinr+Lc18T+SD2l1zemrLWuMaEc4aaxZ6ChCEff90c1dIwesEj/TeXPUfvo2eoMrrGIB8KOhxcKt2LIkYctbO3N7VgQblkgfECwNcdyNwkk5"), c => c.charCodeAt(0));
     const code = new TextEncoder().encode(input.value);
     input.value = "";
     try {
-      const material = await crypto.subtle.importKey("raw", code, "PBKDF2", false, ["deriveKey"]);
-      const key = await crypto.subtle.deriveKey({
-        name: "PBKDF2", salt: bytes.slice(0, 16), iterations: 200000, hash: "SHA-256"
-      }, material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-      const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(16, 28) }, key, bytes.slice(28));
-      const [citiesHeard, ...responses] = JSON.parse(new TextDecoder().decode(data));
+      const [citiesHeard, ...responses] = await unlockTeacherKey(code);
       const list = element("ol");
       responses.forEach(response => list.append(element("li", response)));
       content.append(element("h4", "A. Cities heard"), element("p", citiesHeard),
@@ -313,3 +368,13 @@ function addTrack37Key() {
   };
 }
 addTrack37Key();
+
+async function unlockTeacherKey(code) {
+    const bytes = Uint8Array.from(atob("LBtQ+ScDcqS+O+LQUJy4hmRLsKKRIM/1yNfToExyoIvu3Z6Zp2iT4Bza0ar94ON8DrH7CDw6sPVRjfQaCLm5C6o5vnASHWUnQnbztl19zqG3Sx2yjUHw+gGwlkFSb9fb9j9xvbW6tMF6T5klu2WAFPQG5EKTrCeUJGDJ4gtOQltB208wf3NeiqZWwzl5uUsWfoZBYZ4gNVF/WYm1rTsv7ktOTEL1/pMDte0tSv4VYwilMSuuONU08jg2ynqvOs/7q+9uDe7P+W5k84PQHmjGRFqkGyBormad3uujL9H6eSyuYHYA/IJ7Y1Fb0X/Q/CvhlMsCeIWPAbWBUJqOyinr+Lc18T+SD2l1zemrLWuMaEc4aaxZ6ChCEff90c1dIwesEj/TeXPUfvo2eoMrrGIB8KOhxcKt2LIkYctbO3N7VgQblkgfECwNcdyNwkk5"), c => c.charCodeAt(0));
+      const material = await crypto.subtle.importKey("raw", code, "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey({
+        name: "PBKDF2", salt: bytes.slice(0, 16), iterations: 200000, hash: "SHA-256"
+      }, material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+      const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(16, 28) }, key, bytes.slice(28));
+  return JSON.parse(new TextDecoder().decode(data));
+}
