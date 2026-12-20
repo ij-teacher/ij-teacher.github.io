@@ -8,8 +8,9 @@
   <link rel="stylesheet" href="style.css?v=extrexport-copy">
   <script src="lesson.js?v=t42-worksheet" defer></script>
   <style>
-    #samples article {max-width:68ch; margin:1.5rem auto 0; padding:1.4rem 0 .4rem; border-top:1px solid var(--line); overflow-wrap:anywhere; scroll-margin-top:1rem}
-    #samples h4 {font:600 clamp(1.5rem,3vw,2rem)/1.2 Georgia,serif; margin:0 0 1rem}
+    #samples details {margin:.5rem 0 0; padding:0; border-top:1px solid var(--line); overflow-wrap:anywhere; scroll-margin-top:1rem}
+    #samples summary {padding:.85rem 0}
+    #samples details[open] summary span:first-child, #samples details:not([open]) summary span:last-child {display:none}
     #samples h5 {font-size:.9rem; letter-spacing:.06em; color:var(--green); margin:1.4rem 0 .35rem}
     #sample-letter p {margin-top:1em; line-height:1.65}
     #sample-resume p {margin:.35rem 0}
@@ -166,12 +167,8 @@
           </div>
           <div id="samples" class="panel">
             <h3>Sample application documents</h3>
-            <div class="actions">
-              <a class="secondary" href="#sample-letter">Cover letter</a>
-              <a class="secondary" href="#sample-resume">Résumé</a>
-            </div>
-            <article id="sample-letter">
-              <h4>Sample cover letter</h4>
+            <details id="sample-letter">
+              <summary><span>Click to view</span><span>Click to hide</span> sample cover letter</summary>
               <p>Dear Hiring Manager,</p>
               <p>I am writing to apply for the position at Extrexport in Bali. As a recent graduate in International Trade, I am excited about the chance to start my career with an international trading company.</p>
               <p>During my studies, I learned about basics of import/export, international business, and global trade. I would welcome the opportunity to build on this knowledge through your training program and gain practical experience in the industry.</p>
@@ -180,9 +177,9 @@
               <p>Thank you for your time and consideration. I look forward to hearing from you.</p>
               <p>Sincerely,</p>
               <p>[Your Name]</p>
-            </article>
-            <article id="sample-resume">
-              <h4>Sample résumé</h4>
+            </details>
+            <details id="sample-resume">
+              <summary><span>Click to view</span><span>Click to hide</span> sample résumé</summary>
               <p>[Your Name]</p>
               <p>[Your Address]  |  [Your Phone Number]  |  [Your Email Address]</p>
               <p>Objective: Entry-Level Position at Extrexport, Bali Office</p>
@@ -212,7 +209,7 @@
               <li>International trade and global business</li>
               <li>Working overseas and learning about different cultures</li>
               </ul>
-            </article>
+            </details>
           </div>
         </section>
       </div>
