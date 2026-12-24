@@ -80,7 +80,11 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
  #atlas{height:min(125vw,61svh,max(250px,100svh - 302px))}
  #assembly #reply{margin:2px 0}
 }
-.controls{display:flex;gap:8px;margin-top:6px}.controls button{font-size:14px;padding:5px 10px}#stop{color:#a33819}#reset{margin-left:auto}#pad button:disabled{pointer-events:none;opacity:1}#pad{margin-bottom:clamp(26px,3vw,40px)}</style>
+.controls{display:flex;gap:8px;margin-top:6px}.controls button{font-size:14px;padding:5px 10px}#stop{color:#a33819}#reset{margin-left:auto}#pad button:disabled{pointer-events:none;opacity:1}#pad{margin-bottom:clamp(26px,3vw,40px)}#quiz aside{flex-wrap:wrap;gap:4px;font-weight:bold}
+#points{color:#11695e}
+#scoring{display:block;margin:10px 0;color:#375958;line-height:1.6}
+#msg span{display:block;color:#11695e;margin-top:4px}
+</style>
 <div class="mast">
 <button id="share" aria-label="放大遊戲 QR Code" aria-haspopup="dialog"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAAC+0lEQVR4nO2cTY6jMBBGXw1IWRppDpCjwNXmSHMDOEofoCV7GQn0zcI2odOLUat7INOUF1FQ8ZRCqZTrzzHx4TX9+DgDDjnkkEMOOeTQ94SsrLa+68AGgKlbDFK9YThEPYf2h3pJUgSNAKQWSGaQLgIaSZLeQvup59D+UKoOoI9NsY1fVwlYssDM2uPUc2g3qH24NmiAMGNg0GtpRTpKPYeeAAo3Y+qAXjMa06PNfN0nOfSMUP2+gyC7gtRihKXVRgBsK1lP/kwOfQE01QyDPjaif7nIhnSRDanFBpacahylnkN7+4iNA5iuMxBmNF1vVi/f1rqf/Jkc+jxkA2BDMqOPiwFL9QfJ7O5BbDhEPYd2hMiFhjFoW3HoI0ixkaSZLB3vNz/5Mzn0Gah8ydJcLsewvqNRsY1sNLNbxAkgimcI81q4bIrLyLYR5lq1Ur3FLeI7QyX77EdkpI5SnApLW4WNLIcVIcr2Vs+h3aHiI/oI2R8QpOwUxiydKRtGLM0N9xHfGlp3DakEDjWsKNFmBMgCjyPOAG3jiLtZ5BWKYJNmuEWcCSo9jHCzmm4ulvvifWxkw71G8f88k0MfX+VnDzmRyE4h7xU14agG4nHEGaCcaxjhtdVkQP+7xfpxbkVq5ypdWhFeTXur59DuUI0j7lNSQW+aGLUokaNN9xEngXI1ajKzTc6Z082XltwKte4w9Rw6JtfYRBSbokSo9QivYp8D2vQ1SngZKUMS1Dy0FiW803UGqFpEhG0Nak0uRuBemfC+xlkgs6uUB+o2QxLhZjbQKA9JFL9xhHoOHbFrlFXmbbOsFLXLS/Rd4wzQmn0CJXBotO2Bx0bFPXhkeQqo9j5zMLFWJbmPT5XowTtdJ4G23fA1w1CZjplhTTg8sjwJ9Hg+R7AY/dgI0s+SfeZRGjyyPCU02UVMZpadwtQt64HQZ1DPoX8NvT/TxWIidRghQp6q8/Map4MeTmRMXaMyLpHWk1z4eY0zQKa/3/O4/J/JHHLIIYcccsghgD8MxHzXkvcOSgAAAABJRU5ErkJggg==">點圖放大</button>
 <div><header><h1>🧭 台灣方位大挑戰</h1><select aria-label="難度（切換會重新開始）" id="level"><option value="2">初級・四方位</option><option value="1">進階・八方位</option></select></header>
@@ -119,7 +123,7 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 <article><aside><span id="count"></span><span id="points"></span></aside><div class="controls"><button id="pause">暫停</button><button id="stop">結束</button><button id="reset">重新玩</button></div>
 <progress id="bar"></progress>
 <h2 id="ask"></h2>
-<div id="pad"></div><div aria-live="polite" id="msg"></div><button id="go" hidden>再玩一輪</button></article></main>
+<div id="pad"></div><div aria-live="polite" id="msg"></div><small id="scoring">每局從 30 題中隨機抽 10 題。答對得 10 分，5 秒內加 5 分，超過 5 秒至 10 秒加 3 分。</small><button id="go" hidden>再玩一輪</button></article></main>
 <main id="assembly" hidden>
 <section id="board"><svg id="atlas" viewBox="30 0 530 565" aria-label="台灣縣市拼圖"></svg><button id="layout">顯示編號</button></section>
 <article><aside><b id="total"></b><button id="hint">提示</button><button id="again">重新拼</button></aside>
@@ -158,7 +162,64 @@ function pairs(a,step){
  }).filter(p=>p.dist>44&&p.error<.36)
 }
 const el=id=>document.getElementById(id),dirs='北 東北 東 東南 南 西南 西 西北'.split(' ')
-let deck,i,score,miss,locked
+// Each row is a target, a cardinal reference and optionally an eight-way reference.
+// Resolve against the same bearing and distance checks used by the map.
+const questionRows = `基隆市 宜蘭縣 台中市
+台北市 花蓮縣
+新北市 台東縣 宜蘭縣
+桃園市 花蓮縣 宜蘭縣
+新竹市 宜蘭縣 花蓮縣
+新竹縣 屏東縣 彰化縣
+苗栗縣 南投縣 台北市
+台中市 花蓮縣
+彰化縣 嘉義市 桃園市
+南投縣 花蓮縣
+雲林縣 澎湖縣
+嘉義市 屏東縣
+嘉義縣 澎湖縣 台東縣
+台南市 台東縣 澎湖縣
+高雄市 台中市
+屏東縣 嘉義市 花蓮縣
+宜蘭縣 新竹縣 桃園市
+花蓮縣 南投縣
+台東縣 宜蘭縣 嘉義市
+澎湖縣 雲林縣 高雄市
+台中市 高雄市
+南投縣 苗栗縣 基隆市
+嘉義市 台中市
+台南市 高雄市
+屏東縣 台東縣
+宜蘭縣 苗栗縣 台中市
+花蓮縣 台北市 新竹縣
+台東縣 高雄市
+澎湖縣 嘉義縣
+高雄市 台東縣 澎湖縣`.split('\n').map(row=>row.split(' '))
+function drawQuestions(step){
+ const pool=shuffle(questionRows.map(([target,basic,advanced=basic])=>{
+  const a=cities.find(c=>c.name===target)
+  return pairs(a,step).find(p=>p.b.name===(step===2?basic:advanced))
+ }))
+ const chosen=[], used=new Set(), seen=Array(8).fill(0)
+ while(chosen.length<10){
+  const next=pool.filter(p=>!used.has(p.a)).sort((x,y)=>seen[x.d]-seen[y.d])[0]
+  chosen.push(next)
+  used.add(next.a)
+  seen[next.d]++
+ }
+ return chosen
+}
+let deck,i,correct,bonus,miss,locked
+let elapsed=0,startedAt=null
+function syncClock(){
+ const now=performance.now()
+ if(startedAt!==null)elapsed+=now-startedAt
+ startedAt=paused||locked||finished||document.hidden||el('quiz').hidden||el('join').open?null:now
+}
+function speedBonus(ms){
+ return ms<=5000?5:ms<=10000?3:0
+}
+document.addEventListener('visibilitychange',syncClock)
+el('join').addEventListener('close',syncClock)
 function shuffle(xs){
  for(let j=xs.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[xs[j],xs[k]]=[xs[k],xs[j]]}
  return xs
@@ -173,14 +234,16 @@ function scheduleNext(){
 function finishRound(){
  clearTimeout(timer)
  finished=true
- const answered=score+miss.length
+ syncClock()
+ const answered=correct+miss.length
  el('pause').disabled=el('stop').disabled=true
  el('count').textContent='已結束 · 已答 '+answered+' / '+deck.length+' 題'
- el('points').textContent='答對 '+score+' 題'
+ stats(answered)
+ el('scoring').textContent='答對 '+correct+' 題，答錯 '+miss.length+' 題｜基本分 '+correct*10+' 分，速度加分 '+bonus+' 分。'
  if(!locked){
   el('ask').textContent='本局結束'
   el('pad').replaceChildren()
-  el('msg').textContent=answered?'答對 '+score+' 題，答錯 '+miss.length+' 題。':'尚未作答。'
+  el('msg').textContent=answered?'':'尚未作答。'
  }
  el('go').hidden=false
  el('go').textContent=miss.length?'重練錯題（'+miss.length+' 題）':'再玩一輪'
@@ -189,6 +252,7 @@ function finishRound(){
 el('stop').onclick=finishRound
 el('pause').onclick=()=>{
  paused=!paused
+ syncClock()
  el('pause').textContent=paused?'繼續':'暫停'
  el('pad').querySelectorAll('button').forEach(btn=>btn.disabled=paused||locked)
  scheduleNext()
@@ -198,14 +262,13 @@ function start(review){
  paused=finished=false
  el('pause').disabled=el('stop').disabled=false
  el('pause').textContent='暫停'
- let seen=Array(8).fill(0)
- deck=review||shuffle([...cities]).slice(0,10).map(a=>{
- let p=shuffle(pairs(a,+el('level').value)).sort((u,v)=>seen[u.d]-seen[v.d])[0]
- seen[p.d]++;return p})
- i=score=0;miss=[];show()
+ deck=review||drawQuestions(+el('level').value)
+ el('scoring').textContent=scoringRules
+ i=correct=bonus=0;miss=[];show()
 }
+const scoringRules=el('scoring').textContent
 function stats(n){
- el('points').textContent='★ '+score+' 分'
+ el('points').textContent='★ '+(correct*10+bonus)+' 分'
  el('bar').max=deck.length;el('bar').value=n
 }
 function show(){
@@ -227,16 +290,21 @@ function show(){
  if(d===-1)btn.textContent='🧭'
  el('pad').append(btn)
  }
+ elapsed=0;startedAt=null;syncClock()
 }
 function answer(d){
- if(locked||paused||finished)return
+ if(locked||paused||finished||startedAt===null)return
  locked=true
- let p=deck[i],ok=p.d===d
- if(ok)score++
+ syncClock()
+ const p=deck[i],ok=p.d===d,extra=ok?speedBonus(elapsed):0
+ if(ok){correct++;bonus+=extra}
  else{miss.push(p);el('d'+d).className='bad'}
  el('d'+p.d).className='good'
  stats(i+1)
  el('msg').textContent=(ok?'答對了！':'再說一次！')+p.a.name+'在'+p.b.name+'的'+dirs[p.d]+'邊。'
+ const award=document.createElement('span')
+ award.textContent=ok?'答對 +10 分'+(extra?'　速度加分 +'+extra+' 分':''):'本題 0 分'
+ el('msg').append(award)
  el('pad').querySelectorAll('button').forEach(btn=>btn.disabled=true)
  if(i+1===deck.length)finishRound()
  else scheduleNext()
@@ -456,6 +524,7 @@ function mode(){
  const puzzle=location.hash==='#puzzle'
  el('quiz').hidden=el('level').hidden=puzzle
  el('assembly').hidden=!puzzle
+ syncClock()
  scheduleNext()
  el('play').setAttribute('aria-current',puzzle)
  el('questions').setAttribute('aria-current',!puzzle)
@@ -464,6 +533,7 @@ function mode(){
 el('share').onclick=()=>{
  el('largeQR').src=el('share').querySelector('img').src
  el('join').showModal()
+ syncClock()
 }
 window.addEventListener('hashchange',mode)
 mode()
