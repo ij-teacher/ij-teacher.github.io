@@ -84,11 +84,52 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 #points{color:#11695e}
 #scoring{display:block;margin:10px 0;color:#375958;line-height:1.6}
 #msg span{display:block;color:#11695e;margin-top:4px}
+#walk{scroll-margin-top:140px}
+#walk section{position:relative;overflow:hidden;background:linear-gradient(145deg,#dbf0fb,#f0fbef);border:1px solid #acd5de}
+#walkMap{height:clamp(470px,calc(100svh - 152px),860px);max-height:none;display:block}
+#walkMap .land{fill:#fff5bd;stroke:#3283a2;stroke-width:1.15;stroke-linejoin:round}
+#walkMap line{stroke:#508494;stroke-width:.9}
+#walkMap rect{fill:#ffffffed;stroke:#b4d6dc;stroke-width:.65}
+#walkMap text{font-size:14px;font-weight:600;fill:#174659;text-anchor:middle}
+#walkMap [data-label] circle{fill:#316880}
+#walkMap .land .here{fill:#ffac60}
+#walkMap .here rect{fill:#b34118;stroke:#b34118}
+#walkMap .here text,#walkMap .destination text{fill:white}
+#walkMap .destination rect,#walkMap .land .destination{fill:#117566}
+.compass{position:absolute;right:4%;bottom:5%;text-align:center;background:#ffffffd9;color:#1b5878;line-height:1.25;padding:7px;border-radius:14px;font-weight:600}
+#walk article{align-self:center;text-align:center}
+#walk aside{font-weight:bold;flex-wrap:wrap;gap:4px}
+#walk-points{color:#11695e}
+#walk-ask{line-height:1.65;margin:14px 0 18px}
+#walk-pad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#walk-pad button{font-size:18px;padding:12px 0;font-weight:600;box-shadow:0 2px #d5e4dd}
+#walk-pad button:disabled{pointer-events:none;opacity:1}
+#walk-pad .good,#walk-go{color:white;background:#11695e}
+#walk-pad .bad{background:#ffe1d6;color:#922d12}
+#walk-msg{min-height:3.4em;line-height:1.5;font-weight:600;margin-top:12px}
+#walk-msg span{display:block;color:#11695e}
+#walk-scoring{display:block;line-height:1.6;color:#375958;margin-top:12px}
+#walk .controls button{flex:1;padding:8px 2px}
+#walk-stop{color:#a33819}
+#walk-go{width:100%;margin-top:12px}
+@media(max-width:740px){
+ nav{gap:4px;flex-wrap:wrap}
+ nav a{padding:7px 5px;font-size:clamp(11px,3.3vw,14px)}
+ body:has(#walk:not([hidden])) #share img{width:44px}
+ #walkMap{height:min(124vw,56svh,max(290px,100svh - 350px))}
+ #walk article{padding:10px 8px}
+ #walk-ask{font-size:clamp(15px,4.4vw,19px);margin:6px 0 10px;line-height:1.45}
+ #walk-pad{grid-template-columns:repeat(4,1fr);gap:5px}
+ #walk-pad button{font-size:clamp(14px,4.1vw,18px);padding:10px 0}
+ #walk-msg{margin-top:7px;min-height:3em}
+ #walk progress{margin:3px 0;height:7px}
+ .compass{font-size:12px}
+}
 </style>
 <div class="mast">
 <button id="share" aria-label="放大遊戲 QR Code" aria-haspopup="dialog"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZoAAAGaAQAAAAAefbjOAAAC+0lEQVR4nO2cTY6jMBBGXw1IWRppDpCjwNXmSHMDOEofoCV7GQn0zcI2odOLUat7INOUF1FQ8ZRCqZTrzzHx4TX9+DgDDjnkkEMOOeTQ94SsrLa+68AGgKlbDFK9YThEPYf2h3pJUgSNAKQWSGaQLgIaSZLeQvup59D+UKoOoI9NsY1fVwlYssDM2uPUc2g3qH24NmiAMGNg0GtpRTpKPYeeAAo3Y+qAXjMa06PNfN0nOfSMUP2+gyC7gtRihKXVRgBsK1lP/kwOfQE01QyDPjaif7nIhnSRDanFBpacahylnkN7+4iNA5iuMxBmNF1vVi/f1rqf/Jkc+jxkA2BDMqOPiwFL9QfJ7O5BbDhEPYd2hMiFhjFoW3HoI0ixkaSZLB3vNz/5Mzn0Gah8ydJcLsewvqNRsY1sNLNbxAkgimcI81q4bIrLyLYR5lq1Ur3FLeI7QyX77EdkpI5SnApLW4WNLIcVIcr2Vs+h3aHiI/oI2R8QpOwUxiydKRtGLM0N9xHfGlp3DakEDjWsKNFmBMgCjyPOAG3jiLtZ5BWKYJNmuEWcCSo9jHCzmm4ulvvifWxkw71G8f88k0MfX+VnDzmRyE4h7xU14agG4nHEGaCcaxjhtdVkQP+7xfpxbkVq5ypdWhFeTXur59DuUI0j7lNSQW+aGLUokaNN9xEngXI1ajKzTc6Z082XltwKte4w9Rw6JtfYRBSbokSo9QivYp8D2vQ1SngZKUMS1Dy0FiW803UGqFpEhG0Nak0uRuBemfC+xlkgs6uUB+o2QxLhZjbQKA9JFL9xhHoOHbFrlFXmbbOsFLXLS/Rd4wzQmn0CJXBotO2Bx0bFPXhkeQqo9j5zMLFWJbmPT5XowTtdJ4G23fA1w1CZjplhTTg8sjwJ9Hg+R7AY/dgI0s+SfeZRGjyyPCU02UVMZpadwtQt64HQZ1DPoX8NvT/TxWIidRghQp6q8/Map4MeTmRMXaMyLpHWk1z4eY0zQKa/3/O4/J/JHHLIIYcccsghgD8MxHzXkvcOSgAAAABJRU5ErkJggg==">點圖放大</button>
 <div><header><h1>🧭 台灣方位大挑戰</h1><select aria-label="難度（切換會重新開始）" id="level"><option value="2">初級・四方位</option><option value="1">進階・八方位</option></select></header>
-<nav><a id="play" href="#puzzle">🧩 縣市拼圖</a><a id="questions" href="#quiz">🧭 方位問答</a></nav></div>
+<nav><a id="play" href="#puzzle">🧩 縣市拼圖</a><a id="questions" href="#quiz">🧭 方位問答</a><a id="walking" href="#walk">🚶 往哪裡走？</a></nav></div>
 </div>
 <dialog id="join" aria-label="掃碼加入遊戲"><b>掃碼加入台灣方位大挑戰</b><img id="largeQR" alt="遊戲首頁 QR Code"><form method="dialog"><button>關閉</button></form></dialog>
 <main id="quiz"><section>
@@ -124,6 +165,10 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 <progress id="bar"></progress>
 <h2 id="ask"></h2>
 <div id="pad"></div><div aria-live="polite" id="msg"></div><small id="scoring">每局從 30 題中隨機抽 10 題。答對得 10 分，5 秒內加 5 分，超過 5 秒至 10 秒加 3 分。</small><button id="go" hidden>再玩一輪</button></article></main>
+<main id="walk" hidden>
+<section><svg id="walkMap" viewBox="184 125 337 432" role="img" aria-label="臺灣本島縣市圖，紅點是起點。上北、下南、左西、右東。"></svg>
+<div class="compass" aria-hidden="true">北<br>西 ✦ 東<br>南</div></section>
+</main>
 <main id="assembly" hidden>
 <section id="board"><svg id="atlas" viewBox="30 0 530 565" aria-label="台灣縣市拼圖"></svg><button id="layout">顯示編號</button></section>
 <article><aside><b id="total"></b><button id="hint">提示</button><button id="again">重新拼</button></aside>
@@ -131,7 +176,7 @@ h2{font-size:17px}#pad button{font-size:16px;padding:4px}
 <small>把彩色圖形對準縣市輪廓再放手，或先點拼圖，再點地圖。</small>
 <div id="reply" role="status"></div><div id="tray"></div>
 </article></main>
-<footer>以縣市政府所在地附近的標記比較大致方位。台南取永華，高雄取四維。地圖簡化自 <a href="https://github.com/g0v/twgeojson">g0v / twgeojson（CC0）</a>。</footer>
+<footer><span id="mapNote">以縣市政府所在地附近的標記比較大致方位。台南取永華，高雄取四維。</span><span id="walkNote" hidden>依圖上的紅點和縣市邊界判斷方位，實際步行請依道路通行。</span>地圖簡化自 <a href="https://github.com/g0v/twgeojson">g0v / twgeojson（CC0）</a>。</footer>
 <script>
 const cities=`基隆市 121.745 25.132
 台北市 121.564 25.038
@@ -208,26 +253,112 @@ function drawQuestions(step){
  }
  return chosen
 }
+function speedBonus(ms){
+ return ms<=5000?5:ms<=10000?3:0
+}
+function shuffle(xs){
+ for(let j=xs.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[xs[j],xs[k]]=[xs[k],xs[j]]}
+ return xs
+}
+// Mainland point, label position, and the first boundary crossed on each bearing.
+const walks=[
+ ['新北市',415,159,355,143,'南台北市'],
+ ['台北市',414,180,339,168,'西新北市'],
+ ['基隆市',430,176,480,154,'南新北市'],
+ ['桃園市',373,196,301,190,'東新北市 南新竹縣'],
+ ['新竹市',351,213,277,213,'東新竹縣'],
+ ['新竹縣',368,226,273,236,'北桃園市 西苗栗縣'],
+ ['宜蘭縣',416.5,231,485,231,'北新北市 南花蓮縣'],
+ ['苗栗縣',343,247,259,259,'南台中市'],
+ ['台中市',332,283,249,282,'北苗栗縣 南南投縣'],
+ ['彰化縣',297,305,235,305,'東南投縣 南雲林縣'],
+ ['南投縣',353,323,466,301,'北台中市 西彰化縣 東花蓮縣'],
+ ['花蓮縣',392,339,457,339,'西南投縣 南台東縣'],
+ ['雲林縣',290,340,223,337,'北彰化縣 南嘉義縣'],
+ ['嘉義市',297,364,220,362,'東嘉義縣'],
+ ['嘉義縣',309,374,219,385,'北雲林縣'],
+ ['台南市',278,401,219,410,'東高雄市'],
+ ['高雄市',316,416,233,437,'西台南市 南屏東縣'],
+ ['台東縣',362,422,426,422,'北花蓮縣 西高雄市'],
+ ['屏東縣',315,468,247,478,'東台東縣']
+]
+const walkBank=walks.flatMap(([from,x,y,,,routes])=>routes.split(' ').map(r=>({
+ from,x,y,dir:r[0],d:r.slice(1)
+})))
+function drawWalks(){
+ const pool=shuffle([...walkBank]),draw=[]
+ for(const q of pool){
+  if(draw.every(p=>p.from!==q.from))draw.push(q)
+  if(draw.length===10)break
+ }
+ return draw
+}
+function buildWalkMap(){
+ const shapes=[],labels=[]
+ for(const [name,x,y,u,v] of walks){
+  // Keep the mainland outline only. Draw the enclosed cities above their counties.
+  const outline=el(name).getAttribute('d').split('M').sort((a,b)=>b.length-a.length)[0]
+  const path=`<path data-region="${name}" d="M${outline}"/>`
+  if(name==='台北市'||name==='嘉義市')shapes.push(path)
+  else shapes.unshift(path)
+  labels.push(`<g data-label="${name}"><line x1="${u}" y1="${v}" x2="${x}" y2="${y}"/>
+   <circle cx="${x}" cy="${y}" r="1.8"/><rect x="${u-27}" y="${v-10}" width="54" height="20" rx="6"/>
+   <text x="${u}" y="${v+5}">${name}</text></g>`)
+ }
+ el('walkMap').innerHTML=`<g class="land">${shapes.join('')}</g>${labels.join('')}
+  <circle id="origin" r="3.2" fill="#cc4515" stroke="white" stroke-width="1"/>`
+}
+function renderWalk(q,answer){
+ const map=el('walkMap')
+ map.querySelectorAll('.here,.destination').forEach(node=>node.classList.remove('here','destination'))
+ map.querySelectorAll(`[data-region="${q.from}"],[data-label="${q.from}"]`).forEach(node=>node.classList.add('here'))
+ el('origin').setAttribute('cx',q.x)
+ el('origin').setAttribute('cy',q.y)
+ el('walk-ask').innerHTML=`從 <b>${q.from}</b> 的紅點往<strong>${q.dir}邊</strong>直走，<br>最先會進入哪個縣市？`
+ const others=shuffle(walks.map(row=>row[0]).filter(n=>n!==q.from&&n!==q.d))
+ const pad=el('walk-pad')
+ pad.replaceChildren()
+ for(const name of shuffle([q.d,...others.slice(0,3)])){
+  const button=document.createElement('button')
+  button.id='walk-d'+name
+  button.textContent=name
+  button.onclick=()=>answer(name)
+  pad.append(button)
+ }
+ el('walk-msg').textContent=''
+}
+function revealWalk(q){
+ el('walkMap').querySelectorAll(`[data-region="${q.d}"],[data-label="${q.d}"]`).forEach(node=>node.classList.add('destination'))
+ return '往'+q.dir+'走，最先到'+q.d+'。'
+}
+
+// Both games use the same controls and scoring, but keep independent rounds.
+function createRound(walking){
+const root=document.getElementById(walking?'walk':'quiz')
+const el=id=>document.getElementById((walking?'walk-':'')+id)
+if(walking){
+ const panel=document.querySelector('#quiz article').cloneNode(true)
+ panel.querySelectorAll('[id]').forEach(node=>node.id='walk-'+node.id)
+ panel.insertBefore(panel.querySelector('.controls'),panel.querySelector('small'))
+ root.append(panel)
+ buildWalkMap()
+ el('reset').textContent='重玩'
+}
 let deck,i,correct,bonus,miss,locked
 let elapsed=0,startedAt=null
 function syncClock(){
  const now=performance.now()
  if(startedAt!==null)elapsed+=now-startedAt
- startedAt=paused||locked||finished||document.hidden||el('quiz').hidden||el('join').open?null:now
+ startedAt=paused||locked||finished||document.hidden||root.hidden||document.getElementById('join').open?null:now
 }
-function speedBonus(ms){
- return ms<=5000?5:ms<=10000?3:0
-}
+
 document.addEventListener('visibilitychange',syncClock)
-el('join').addEventListener('close',syncClock)
-function shuffle(xs){
- for(let j=xs.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[xs[j],xs[k]]=[xs[k],xs[j]]}
- return xs
-}
+document.getElementById('join').addEventListener('close',syncClock)
+
 let timer,paused=false,finished=false
 function scheduleNext(){
  clearTimeout(timer)
- if(locked&&!paused&&!finished&&!el('quiz').hidden){
+ if(locked&&!paused&&!finished&&!root.hidden){
   timer=setTimeout(()=>{i++;show()},1000)
  }
 }
@@ -262,7 +393,7 @@ function start(review){
  paused=finished=false
  el('pause').disabled=el('stop').disabled=false
  el('pause').textContent='暫停'
- deck=review||drawQuestions(+el('level').value)
+ deck=review||(walking?drawWalks():drawQuestions(+el('level').value))
  el('scoring').textContent=scoringRules
  i=correct=bonus=0;miss=[];show()
 }
@@ -273,11 +404,16 @@ function stats(n){
 }
 function show(){
  locked=false
- let {a,b}=deck[i]
+
  el('count').textContent='第 '+(i+1)+' / '+deck.length+' 題'
  stats(i)
  el('go').hidden=true
- el('msg').textContent='「'+a.name+'在'+b.name+'的＿＿邊。」'
+ if(walking)renderWalk(deck[i],answer)
+ else renderDirections(deck[i])
+ elapsed=0;startedAt=null;syncClock()
+}
+function renderDirections({a,b}){
+ el('msg').textContent='「' +a.name+'在'+b.name+'的＿＿邊。」'
  el('ask').innerHTML='<b>'+a.name+'</b>在<strong>'+b.name+'</strong>的哪一邊？'
  el('legend').innerHTML='<strong>● '+b.name+'</strong>　→　<b>● '+a.name+'</b>'
  for(let c of cities)el(c.name).style.fill=c===a?'#ffb080':c===b?'#83b8ff':''
@@ -290,7 +426,6 @@ function show(){
  if(d===-1)btn.textContent='🧭'
  el('pad').append(btn)
  }
- elapsed=0;startedAt=null;syncClock()
 }
 function answer(d){
  if(locked||paused||finished||startedAt===null)return
@@ -301,7 +436,7 @@ function answer(d){
  else{miss.push(p);el('d'+d).className='bad'}
  el('d'+p.d).className='good'
  stats(i+1)
- el('msg').textContent=(ok?'答對了！':'再說一次！')+p.a.name+'在'+p.b.name+'的'+dirs[p.d]+'邊。'
+ el('msg').textContent=(ok?'答對了！':'再說一次！')+(walking?revealWalk(p):p.a.name+'在'+p.b.name+'的'+dirs[p.d]+'邊。')
  const award=document.createElement('span')
  award.textContent=ok?'答對 +10 分'+(extra?'　速度加分 +'+extra+' 分':''):'本題 0 分'
  el('msg').append(award)
@@ -309,8 +444,12 @@ function answer(d){
  if(i+1===deck.length)finishRound()
  else scheduleNext()
 }
-el('level').onchange=el('reset').onclick=()=>start()
+el('reset').onclick=()=>start()
+if(!walking)el('level').onchange=()=>start()
 start()
+return {syncClock,scheduleNext}
+}
+const rounds=[createRound(true),createRound(false)]
 const spots=[["連江縣", 245, 56, 166, 42], ["新北市", 402, 164, 339, 91], ["台北市", 414, 180, 425, 98], ["基隆市", 430, 176, 512, 128], ["桃園市", 373, 196, 271, 135], ["新竹市", 350, 214, 222, 178], ["新竹縣", 371, 226, 260, 221], ["宜蘭縣", 423, 231, 512, 215], ["金門縣", 74, 253, 75, 289], ["苗栗縣", 343, 247, 229, 264], ["台中市", 332, 283, 233, 306], ["彰化縣", 297, 305, 147, 314], ["南投縣", 353, 323, 512, 295], ["花蓮縣", 392, 339, 512, 351], ["澎湖縣", 202, 355, 94, 358], ["雲林縣", 280, 340, 186, 393], ["嘉義市", 297, 364, 205, 435], ["嘉義縣", 322, 371, 512, 397], ["台南市", 278, 401, 183, 480], ["高雄市", 316, 416, 226, 513], ["台東縣", 362, 422, 512, 449], ["屏東縣", 315, 468, 433, 511]]
 const atlas=el('atlas'), tray=el('tray'), reply=el('reply')
 const palette=['#f39d68','#7dd3b7','#a9afea','#efd16d','#79c6eb','#ec9fb7']
@@ -522,18 +661,21 @@ function resetPuzzle(){
 el('again').onclick=resetPuzzle
 function mode(){
  const puzzle=location.hash==='#puzzle'
- el('quiz').hidden=el('level').hidden=puzzle
+ const walking=location.hash==='#walk'
+ el('walk').hidden=el('walkNote').hidden=!walking
+ el('mapNote').hidden=walking
+ el('quiz').hidden=el('level').hidden=puzzle||walking
  el('assembly').hidden=!puzzle
- syncClock()
- scheduleNext()
+ rounds.forEach(round=>{round.syncClock();round.scheduleNext()})
+ el('walking').setAttribute('aria-current',walking)
  el('play').setAttribute('aria-current',puzzle)
- el('questions').setAttribute('aria-current',!puzzle)
+ el('questions').setAttribute('aria-current',!puzzle&&!walking)
  if(puzzle&&!atlas.childElementCount)resetPuzzle()
 }
 el('share').onclick=()=>{
  el('largeQR').src=el('share').querySelector('img').src
  el('join').showModal()
- syncClock()
+ rounds.forEach(round=>round.syncClock())
 }
 window.addEventListener('hashchange',mode)
 mode()
