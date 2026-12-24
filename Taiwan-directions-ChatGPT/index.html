@@ -281,7 +281,7 @@ function show(){
  el('ask').innerHTML='<b>'+a.name+'</b>在<strong>'+b.name+'</strong>的哪一邊？'
  el('legend').innerHTML='<strong>● '+b.name+'</strong>　→　<b>● '+a.name+'</b>'
  for(let c of cities)el(c.name).style.fill=c===a?'#ffb080':c===b?'#83b8ff':''
- el('route').innerHTML=`<path d="M${b.x} ${b.y}L${a.x} ${a.y}" stroke="#183b4b" stroke-width="4" stroke-dasharray="7 4"/><circle cx="${b.x}" cy="${b.y}" r="10" fill="#1454ab" stroke="white" stroke-width="3"/><circle cx="${a.x}" cy="${a.y}" r="10" fill="#dc4815" stroke="white" stroke-width="3"/>`
+ el('route').innerHTML=`<circle cx="${b.x}" cy="${b.y}" r="10" fill="#1454ab" stroke="white" stroke-width="3"/><circle cx="${a.x}" cy="${a.y}" r="10" fill="#dc4815" stroke="white" stroke-width="3"/>`
  el('pad').replaceChildren()
  for(let d of [7,0,1,6,-1,2,5,4,3]){
  let active=d>=0&&d%el('level').value===0
